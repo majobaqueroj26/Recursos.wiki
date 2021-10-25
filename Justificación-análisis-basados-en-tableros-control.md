@@ -1,0 +1,3 @@
+##  Justificación análisis basados en tableros control 
+
+Es posible concluir que con las bases de datos analizadas y con la correcta aplicación de metodologías de completitud y correctitud podríamos desarrollar un tablero de control con herramientas tales como Power Bi donde nos permita resolver preguntas de negocio que generen valor. También es posible relacionar las bases con la llave SIGLA para obtener una mejor perspectiva de los datos y realizar análisis integrando las dos fuentes de datos. 
