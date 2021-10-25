@@ -4,4 +4,4 @@
 * [Justificación análisis basados en tableros de control](4.-Justificación-análisis-basados-en-tableros-control)
 ----------
 ### Tableros de control preliminares
-* 
+* [Tablero de Control](2.-Perfilamiento-de-datos)
