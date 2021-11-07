@@ -13,3 +13,10 @@
 * [Diagrama y descripción del modelo dimensional](6.-Diagrama-dimensional)
 * [Scripts de creación de las tablas que representan el modelo propuesto](7.-Scripts-de-creación-de-tablas-del-modelo-propuesto)
 * [Scripts para la población de las tablas creadas con datos de prueba](8.-Scripts-para-la-población-de-tablas)
+----------
+### Semana 4
+#### Mi primer proceso ETL
+* [Diagrama y descripción del proceso del modelo multidimensional propuesto]()
+* [Diagrama y descripción del proceso de ETL propuesto]()
+* [Ejemplos de las filas que tienen las dimensiones y tablas de hecho creadas]()
+* [Adaptación del tablero de control]()
