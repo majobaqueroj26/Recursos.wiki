@@ -5,7 +5,11 @@
 * [Descripción del perfilamiento de datos y análisis](2.-Perfilamiento-de-datos)
 * [Resultado del análisis de calidad de datos](3.-Resultados-calidad-de-datos)
 * [Justificación análisis basados en tableros de control](4.-Justificación-análisis-basados-en-tableros-control)
-### Tableros de control preliminares
+#### Tableros de control preliminares
 * [Tablero de Control](5.-Mi-primer-tablero-de-control)
 ----------
 ### Semana 3
+#### Modelo dimensional del proyecto y creación de tablas en una base de datos
+* [Diagrama y descripción del modelo dimensional]
+* [Scripts de creación de las tablas que representan el modelo propuesto]
+* [Scripts para la población de las tablas creadas con datos de prueba]
