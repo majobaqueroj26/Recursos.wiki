@@ -16,7 +16,6 @@
 ----------
 ### Semana 4
 #### Mi primer proceso ETL
-* [Diagrama y descripción del proceso del modelo multidimensional propuesto]()
 * [Diagrama y descripción del proceso de ETL propuesto]()
 * [Ejemplos de las filas que tienen las dimensiones y tablas de hecho creadas]()
 * [Adaptación del tablero de control]()
