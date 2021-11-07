@@ -1,3 +1,5 @@
+## Semana 1
+
 ## Semana 2
 ### Perfilamiento de datos
 * [Descripción del perfilamiento de datos y análisis](2.-Perfilamiento-de-datos)
