@@ -10,6 +10,6 @@
 ----------
 ### Semana 3
 #### Modelo dimensional y creación de tablas en una base de datos
-* [Diagrama y descripción del modelo dimensional]
+* [Diagrama y descripción del modelo dimensional](6.-Diagrama-dimensional)
 * [Scripts de creación de las tablas que representan el modelo propuesto]
 * [Scripts para la población de las tablas creadas con datos de prueba]
