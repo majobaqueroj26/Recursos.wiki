@@ -1,4 +1,4 @@
-##Semana 2
+## Semana 2
 ### Perfilamiento de datos
 * [Descripción del perfilamiento de datos y análisis](2.-Perfilamiento-de-datos)
 * [Resultado del análisis de calidad de datos](3.-Resultados-calidad-de-datos)
