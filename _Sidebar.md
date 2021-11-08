@@ -18,4 +18,4 @@
 #### Mi primer proceso ETL
 * [Diagrama y descripción del proceso de ETL propuesto](9.-Diagrama-y-descripci%C3%B3n-del-proceso-de-ETL-propuesto)
 * [Ejemplos de las filas que tienen las dimensiones y tablas de hecho creadas](10.-Ejemplos-de-las-filas-que-tienen-las-dimensiones-y-tablas-de-hecho-creadas)
-* [Adaptación del tablero de control]()
+* [Adaptación del tablero de control](11.-Adaptaci%C3%B3n-del-tablero-de-control-creado-previamente-para-que-tome-los-datos-de-la-base-de-datos-creada-y-poblada)
