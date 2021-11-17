@@ -1,6 +1,8 @@
 En primer lugar antes de proceder con la explicación del "Primer Análisis OLAP", me gustaría mostrar el proceso completo que se realizó para llegar a los resultados de esta última tarea para que esta sea tenida en cuenta como una nueva iteración y ser considerado como una nueva entrega de la semana 5.
 
 ##  Perfilamiento de Datos
+
+
 ##  Diagrama Multidimensional
 ##  Proceso ETL
 ##  Análisis OLAP
