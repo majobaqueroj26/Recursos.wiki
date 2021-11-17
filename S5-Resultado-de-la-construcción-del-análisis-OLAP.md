@@ -70,9 +70,6 @@ Teniendo en cuanta esto, se crearon 4 archivo tipo csv que nos permitió continu
 #### Carga
 El cargue de la información se realizó directamente desde la herramienta SQL Server, dado que se contaba con la información desde archivos csv. Este proceso se puede definir como interativo, pues cada vez que se intentaba hacer un cargue de la información, se validaba que los datos subieran correctamente a la herramienta. De no ser así, se debía volver al inicio del proceso de cargue para asegurar que la información se cargará correctamente. 
 
-### Ejemplos de las filas que tienen las dimensiones y tablas de hecho creadas
-### Adaptación del tablero de control creado previamente para que tome los datos de la base de datos creada y poblada
-
 ##  Análisis OLAP
 #### Parte 1. Descripción del proceso
 Una vez con los datos cargados a SQL Server, se procedió con la construcción del cubo OLAP el cual se desarrolló por medio de la herramienta Visual Studio a partir del modelo multidimensional implementado anteriormente en el proceso ETL. Teniendo en cuenta lo anterior y con la creación de un cubo OLAP que nos permitirá realizar los análisis correspondientes, llegamos a las siguientes conclusiones:
@@ -92,4 +89,4 @@ Este tipo de análisis contribuye en gran medida a los objetivos de negocio pues
 Un analista está en la capacidad de decir cuales son las variables que debe implementar en su modelo para realizar los respectivos análisis. Tambien estara en la capacidad de definir el criterio de como eliminar el sesgo de los datos atípicos y faltantes para que dichos análisis sean certeros y le permitan a los tomadores de decisiones tener un espectro del comportamiento de variables claves del negocio a través del tiempo.  
 
 #### Parte 4. Nuevo análisis OLAP
-Un posible analisi OLAP podría estar orientado en entender este mismo comportamiento por departamento y municipio, ya que allí se podría identificar en detalle como el número de sillas vendidas se comporta por región. Teniendo esta segmentación, los tomadores de decisiones podrían implementar estrategia de acuerdo a la región y estas podrían ser más efectivas que un análisis por todas las regiones. Asimismo, se podría implementar un análisis relacionado con las ventas por aerolínea, entender cuáles son las empresas que tienen mayores ventas por región 
+Un posible análisis OLAP podría estar orientado en entender este mismo comportamiento por departamento y municipio, ya que allí se podría identificar en detalle como el número de sillas vendidas se comporta por región. Teniendo esta segmentación, los tomadores de decisiones podrían implementar estrategia de acuerdo a la región y estas podrían ser más efectivas que un análisis por todas las regiones. Asimismo, se podría implementar un análisis relacionado con las ventas por aerolínea, entender cuáles son las empresas que tienen mayores ventas por región. Otro posible análisis, podría estar relacionado con el número de vuelos por aeropuerto y poder observar si las características de los aeropuertos como tamaño, tipo de aeródromo, etc, influye en la venta de sillas. 
