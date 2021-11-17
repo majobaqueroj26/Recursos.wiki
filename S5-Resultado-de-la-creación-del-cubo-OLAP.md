@@ -5,6 +5,9 @@ https://github.com/majobaqueroj26/Recursos/blob/main/AnalisisOLAPInfraestructura
 Asimismo se adjunta los archivos soporte de donde se obtuvieron los datos:
 
 Fechas: https://github.com/majobaqueroj26/Recursos/blob/main/Fechas.csv
+
 Trayecto: https://github.com/majobaqueroj26/Recursos/blob/main/TrayectoVuelo.csv
+
 Registro Aeropuerto: https://github.com/majobaqueroj26/Recursos/blob/main/RegistroAeropuerto.csv
+
 Registro Vuelos: https://github.com/majobaqueroj26/Recursos/blob/main/RegistroVuelos.csv
