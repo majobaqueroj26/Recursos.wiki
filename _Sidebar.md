@@ -22,6 +22,6 @@
 ----------
 ### Semana 5
 #### Mi primer analisis OLAP
-* [Resultado de la construcción del análisis OLAP]()
-* [Resultado de la creación del cubo OLAP]()
-* [Presentación a una junta directiva mostrando la utilidad del análisis OLAP construido]()
+* [Resultado de la construcción del análisis OLAP](S5-Resultado-de-la-construcción-del-análisis-OLAP)
+* [Resultado de la creación del cubo OLAP](S5-Resultado-de-la-creación-del-cubo-OLAP)
+* [Presentación a una junta directiva mostrando la utilidad del análisis OLAP construido](S5-Presentación-a-una-junta-directiva-mostrando-la-utilidad-del-análisis-OLAP-construido)
