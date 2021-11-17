@@ -81,6 +81,8 @@ Una vez con los datos cargados a SQL Server, se procedió con la construcción d
 
 De la anterior gráfica, que resulta de realizar un análisis OLAP construyendo una gráfica que nos permitiera saber el número de sillas desaprovechadas en 47 meses desde enero del 2010 a diciembre del 2013 que se construye a partir de la resta entre número de sillas menos número de pasajeros, se puede observar que los datos se comportan constantes durante todo el periodo de tiempo, evidenciando que para el segundo semestre de todos los años esta tendencia parece disminuir significativamente, lo cual tiene sentido con el hecho de que para esta segunda mitad del año se tiene periodo de vacaciones y semana de receso lo cual incrementa la venta de vuelos. Asimismo se evidencia un baja del desaprovechamiento del número de sillas en la segunda mitad del primer semestre dado que para la última semana del mes de marzo y la primeras de abril es cuando se presenta semana santa. En la siguiente gráfica, se puede ver con mayor claridad lo anteriormente mencionado:
 
+![Sillas Desaprovechada](https://github.com/majobaqueroj26/Recursos/blob/main/Sillas%20Desaprovechadas%202.jpeg "Sillas Desaprovechadas")
+
 
 Parte 2. Objetivos de la organización soportados por los análisis (Explicar cómo el resultado del análisis soporta los objetivos de la organización. En este punto debe definir la empresa u organización a la que le está realizando el análisis)
 Parte 3. Decisiones del analista (Describir dos decisiones o acciones que puede tomar un analista en el negocio con la información brindada en el análisis implementado)
