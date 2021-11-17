@@ -74,7 +74,7 @@ El cargue de la información se realizó directamente desde la herramienta SQL S
 ### Adaptación del tablero de control creado previamente para que tome los datos de la base de datos creada y poblada
 
 ##  Análisis OLAP
-Parte 1. Descripción del proceso (Describir el proceso que siguió para construir el análisis OLAP seleccionado, incluir los retos que tuvo que afrontar y las decisiones más importantes que tuvo que tomar)
+#### Parte 1. Descripción del proceso
 Una vez con los datos cargados a SQL Server, se procedió con la construcción del cubo OLAP el cual se desarrolló por medio de la herramienta Visual Studio a partir del modelo multidimensional implementado anteriormente en el proceso ETL. Teniendo en cuenta lo anterior y con la creación de un cubo OLAP que nos permitirá realizar los análisis correspondientes, llegamos a las siguientes conclusiones:
 
 ![Sillas Desaprovechada](https://github.com/majobaqueroj26/Recursos/blob/main/Sillas%20Desaprovechadas.png "Sillas Desaprovechadas")
@@ -83,7 +83,13 @@ De la anterior gráfica, que resulta de realizar un análisis OLAP construyendo 
 
 ![Sillas Desaprovechada](https://github.com/majobaqueroj26/Recursos/blob/main/Sillas%20Desaprovechadas%202.jpeg "Sillas Desaprovechadas")
 
+El reto más grande afrontado en el desarrollo de este análisis, fue definir correctamente el modelo dimensional con las tablas de hechos, dimensiones, atributos y medidas correctas ya que es a partir de ahí que se desencadena todos los procesos posteriores que darán como resultado los análisis que satisfagan las preguntas de negocio. Sin un adecuado modelo, será problemático la implementación de análisis que realmente generen valor a la empresa pues al diseñar un modelo errado, esto contribuirá a análisis errados que distorsionen los datos y genere una toma de decisiones que no contribuya a la estrategia de negocio. Asimismo, es prioritario definir adecuadamente las relaciones entre las diferentes tablas ya que estas darán el análisis OLAP adecuado integrando diferentes fuentes de datos que permitan obtener analisis mucho mas amplios y profundos. 
 
-Parte 2. Objetivos de la organización soportados por los análisis (Explicar cómo el resultado del análisis soporta los objetivos de la organización. En este punto debe definir la empresa u organización a la que le está realizando el análisis)
-Parte 3. Decisiones del analista (Describir dos decisiones o acciones que puede tomar un analista en el negocio con la información brindada en el análisis implementado)
-Parte 4. Nuevo análisis OLAP (Enunciar un nuevo análisis que es posible realizar con el OLAP construido)
+#### Parte 2. Objetivos de la organización soportados por los análisis
+Este tipo de análisis contribuye en gran medida a los objetivos de negocio pues a partir de estos los tomadores de decisiones, en este caso la junta directiva de Infraestructura Visible, tendrán como insumo para una toma de decisiones enfocada en la estrategia de negocio contribuyendo al cumplimiento de los objetivos trazados por la empresa. Por ejemplo, en este caso, un posible objetivo podría ser que se quiera incrementar el número de ventas en los periodos donde hay más asiento desaprovechados con el fin de maximizar las utilidades de la empresa y adquirir un diferencial respecto a su competencia. 
+
+####  Parte 3. Decisiones del analista
+Un analista está en la capacidad de decir cuales son las variables que debe implementar en su modelo para realizar los respectivos análisis. Tambien estara en la capacidad de definir el criterio de como eliminar el sesgo de los datos atípicos y faltantes para que dichos análisis sean certeros y le permitan a los tomadores de decisiones tener un espectro del comportamiento de variables claves del negocio a través del tiempo.  
+
+#### Parte 4. Nuevo análisis OLAP
+Un posible analisi OLAP podría estar orientado en entender este mismo comportamiento por departamento y municipio, ya que allí se podría identificar en detalle como el número de sillas vendidas se comporta por región. Teniendo esta segmentación, los tomadores de decisiones podrían implementar estrategia de acuerdo a la región y estas podrían ser más efectivas que un análisis por todas las regiones. Asimismo, se podría implementar un análisis relacionado con las ventas por aerolínea, entender cuáles son las empresas que tienen mayores ventas por región 
