@@ -3,7 +3,7 @@ En primer lugar antes de proceder con la explicación del "Primer Análisis OLAP
 ##  Perfilamiento de Datos
 A continuación se relaciona el link donde podrá ser visualizado el perfilamiento de los datos con los análisis faltantes en la anterior entrega:
 
- 
+https://github.com/majobaqueroj26/Recursos/wiki/S2-Resultados-calidad-de-datos
 
 ##  Diagrama Multidimensional
 ##  Proceso ETL
