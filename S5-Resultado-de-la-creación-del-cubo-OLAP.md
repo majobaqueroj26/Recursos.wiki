@@ -2,7 +2,7 @@ A continuación se presenta el link donde se podrá encontrar el excel con el an
 
 https://github.com/majobaqueroj26/Recursos/blob/main/AnalisisOLAPInfraestructuraVisible.xlsx
 
-Asimismo se adjunta los archivos soporte de donde se obtuvieron los datos:
+Asimismo se adjunta los archivos soporte resultado del proceso ETL que representa tanto la tabla de hechos como las dimensiones:
 
 Fechas: https://github.com/majobaqueroj26/Recursos/blob/main/Fechas.csv
 
