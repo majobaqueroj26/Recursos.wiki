@@ -6,6 +6,21 @@ A continuación se relaciona el link donde podrá ser visualizado el perfilamien
 https://github.com/majobaqueroj26/Recursos/wiki/S2-Resultados-calidad-de-datos
 
 ##  Diagrama Multidimensional
+Con los datos suministrados por parte de Infraestructura Visible y entendiendo el proceso de negocio como el registro de vuelos el diagrama multidimensional propuesto se presenta a continuación: 
+
+![Modelo Dimensional](https://github.com/majobaqueroj26/Recursos/blob/main/DiagramaMultidimensionalETL.png "Diagrama Modelo Dimensional")
+
+## Tabla de Hechos
+Del anterior modelo se puede observar una tabla de hechos: Registro Aeropuertos, la cual se relaciona directamente con el proceso de negocio descrito por infraestructura visible. Asimismo se defino 5 medidas claves para responder las preguntas de negocios: 
+
+El anterior modelo contiene una tabla de hechos que representan el procesos de negocios descritos por la junta directiva de Infraestructura Visible: Registro de Vuelos. Para el caso de la tabla de hechos, su llave primaria en idVuelo, la cual identifica cada uno de los vuelos como unicos. 
+
+## Dimensiones
+
+Asimismo se compone de tres dimensiones: Trayecto, Registro Aeropuerto y Fecha. En cada una de las tablas creadas se cuentan con llaves primarias: idRuta, sigla y idFecha y llaves foráneas tales como origen, destino y idFechaConstruccion.  También se puede observar tanto los atributos de cada uno de las dimensiones (tipoVuelo, tipoTrafico, cargaOfrecida, cargaBordo, año, mes, nombre, categoría, departamento y municipio) como sus medidas (numeroVuelos, numeroPasajeros, numeroSillas). La propuesta anteriormente descrita se dise;o de acuerdo a la información proporcionada en las bases de datos.csv proporcionadas por el negocio relacionadas con las características de los vuelos y aeropuertos, así como también se tuvo en consideración las preguntas planteadas por el mismo. Es así que en este modelo se encontraran solas las dimensiones, atributos y medidas necesarias para realizar los análisis solicitados. 
+
+En particular, la dimensión Trayecto es una tabla puente que conecta la relación entre las tablas de hechos que permite manejar fácilmente las relaciones de muchos a muchos.
+
 ##  Proceso ETL
 ##  Análisis OLAP
 Parte 1. Descripción del proceso (Describir el proceso que siguió para construir el análisis OLAP seleccionado, incluir los retos que tuvo que afrontar y las decisiones más importantes que tuvo que tomar)
