@@ -65,7 +65,9 @@ Con el perfilamiento de datos ya construido e identificando las posibles variabl
 
 Para el caso de trayecto Vuelo, se creó el id Ruta concatenando los atributos origen y destino. Para el caso de Registro Aeropuertos, no se tuvo que hacer procesos adicionales, aparte de eliminar sus duplicados para la variable sigla, pues esta contiene la información única de la característica más actualizada del aeropuerto. Para la dimensión Fecha se creo una tabla con datos externos la cual contiene en uno de sus campos el año y el mes concatenados por un guión, dado que son los atributos que más nos interesan en los análisis, desde el periodo 1900-1 hasta 2050-12 con el fin de tener un rango de fechas lo suficientemente amplio para su relacionamiento. Por último, desde la herramienta SQL Server se creó la llave primaria de la tabla de chos id Vuelo la cual se compone del número 100 incrementando en uno en uno para distinguir cada uno de los vuelos como registros únicos. 
 
-Teniendo en cuanta esto, se crearon 4 archivo tipo csv que nos permitió continuar con el proceso ETL. 
+Teniendo en cuanta esto, se crearon 4 archivo tipo csv que nos permitió continuar con el proceso ETL. A continuación se adjunta archivo con el código ejecutado para esta etapa del proceso:
+
+https://github.com/majobaqueroj26/Recursos/blob/main/Data_Profiling%2BETL.ipynb
 
 #### Carga
 El cargue de la información se realizó directamente desde la herramienta SQL Server, dado que se contaba con la información desde archivos csv. Este proceso se puede definir como interativo, pues cada vez que se intentaba hacer un cargue de la información, se validaba que los datos subieran correctamente a la herramienta. De no ser así, se debía volver al inicio del proceso de cargue para asegurar que la información se cargará correctamente. 
