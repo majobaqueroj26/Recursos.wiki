@@ -9,7 +9,7 @@ Teniendo en cuenta lo anterior, a continuacion se presenta la gráfica de indica
 
 ![Grafica](https://github.com/majobaqueroj26/Recursos/blob/main/Grafica2.png "Grafica")
 
-Asimismo con la implementación de cubo OLAP estos son los resultados derivados de la integración de esta nueva fuente:
+Asimismo con la implementación del cubo OLAP estos son los resultados derivados de la integración de esta nueva fuente:
 
 ![Grafica3](https://github.com/majobaqueroj26/Recursos/blob/main/Grafica4.png "Grafica")
 
