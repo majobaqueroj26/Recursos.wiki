@@ -28,7 +28,7 @@
 ----------
 ### Semana 7
 #### Integración de fuentes de datos y propuesta de nuevos análisis 
-* [Nuevas fuentes de datos](S5-Resultado-de-la-construcción-del-análisis-OLAP)
+* [Nuevas fuentes de datos](S7-Nuevas-fuentes-de-datos)
 * [Perfilamiento de la nueva fuente de datos](S5-Resultado-de-la-creación-del-cubo-OLAP)
 * [Modelo multidimensional propuesto](S5-Presentación-a-una-junta-directiva-mostrando-la-utilidad-del-análisis-OLAP-construido)
 * [Proceso ETL porpuesto]
