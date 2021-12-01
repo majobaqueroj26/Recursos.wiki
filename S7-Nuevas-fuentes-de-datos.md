@@ -10,3 +10,5 @@ Otra posible fuente de datos, podría estar relacionada con los servicios especi
 En esta última fuente de datos, se puede observar el desempeño de las operaciones aeronáuticas dedicadas a la actividad plaguicida, registrando datos como el tipo de equipo con que se ofrecen estos servicios y a qué tipo de cultivos se les aplican los tratamientos, el Departamento, la cantidad de vuelos, la distancia recorrida y la fecha de vuelo. 
 
 Esto resultaría de interés, en la medida en que siendo una actividad aeronáutica “especial” podría analizarse su evolución (crecimiento, estancamiento o detrimento) en función del tiempo, incluso relacionable con el crecimiento de los cultivos en función de la duración y frecuencia de vuelos. Así como, saber cuáles son los cultivos más fumigados y en qué departamento predominan este tipo de actividades aéreas en el país.
+
+Estas nuevas fuentes de datos se pueden considerar como confiables ya que son extraídas de las bases proporcionadas de la Aerocivil, entidad que controla, vigila y hace seguimiento a todo lo relacionado con el campo aéreo. 
