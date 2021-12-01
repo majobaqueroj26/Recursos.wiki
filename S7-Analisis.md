@@ -12,4 +12,4 @@ Asimismo con la implementación de cubo OLAP estos son los resultados derivados 
 ![Grafica2](https://github.com/majobaqueroj26/Recursos/blob/main/Grafica3.png "Grafica")
 
 De lo anterior se puede observar que el tipo de equipo que mayor número de accidentes tuvo fue el C188 y los que mayores incidentes tuvieron incidentes graves fue el PA28. Por otro lado se puede decir que por departamento estos fueron los resultados:
-
+![Grafica3](https://github.com/majobaqueroj26/Recursos/blob/main/Grafica4.png "Grafica")
