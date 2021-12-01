@@ -1,4 +1,4 @@
-# Modelo multidimensional propuesto incluyendo la nueva fuente de datos: Accidentes e Incidentes Graves
+## Modelo multidimensional propuesto incluyendo la nueva fuente de datos: Accidentes e Incidentes Graves
 
 De manera paralela se adelantaba la definición gráfica del modelo en la aplicación GenMyModel, con el objetivo de actualizar la estructura de tablas dimensión y de hechos contenida en la iteración anterior.
 
