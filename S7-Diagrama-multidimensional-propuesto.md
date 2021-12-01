@@ -1,6 +1,6 @@
 ## Modelo multidimensional propuesto incluyendo la nueva fuente de datos: Accidentes e Incidentes Graves
 
-De manera paralela se adelantaba la definición gráfica del modelo en la aplicación GenMyModel, con el objetivo de actualizar la estructura de tablas dimensión y de hechos contenida en la iteración anterior.
+Posteriormente se crearon los modelos a partir de la metodología “snowflake” para la información contenida en la tabla para convertirla en una tabla de hechos que relaciona sus dimensiones con las dimensiones del modelo previo (de semanas anteriores). Quedando por tanto un modelo con dos tablas de hechos relacionados a partir de sus dimensiones.
 
 Este proceso incluyó actualizar para el modelo una nueva tabla de hechos **“HechoAccidentes”** con todos los atributos útiles anteriormente perfilados y analizados.
 
