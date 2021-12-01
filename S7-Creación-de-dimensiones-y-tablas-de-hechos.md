@@ -10,3 +10,5 @@ Municipio: https://github.com/majobaqueroj26/Recursos/blob/main/Municipio.csv
 
 Categoría: https://github.com/majobaqueroj26/Recursos/blob/main/Categoria.csv
 
+Asimismo se relaciona la tabla de hechos y dimensiones creadas para la anterior etapa que tambien hace parte de esta nueva iteracion: https://github.com/MIAD-Modelo-Datos/E39_202115/wiki/Construir-un-ETL-con-historia
+
