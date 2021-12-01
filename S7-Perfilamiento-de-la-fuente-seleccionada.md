@@ -1,5 +1,16 @@
-Teniendo en cuenta las posibles fuentes de datos, la nueva fuente de datos seleccionada es Accidentes, pues consideramos que estos datos pueden ser de gran valor para Infraestructura Visible a la hora de realizar análisis que les permita entender otras perspectivas del negocio. A continuación se presenta el proceso detallado que se realizó para su perfilamiento 
+Habiendo seleccionado unánimemente la base de datos de la Aeronáutica Civil concerniente a Accidentalidad e Incidentalidad Grave en la operación aérea Nacional.
 
+Se procedió a integrar la información contenida en la tabla de archivo plano. csv generado con la información de las páginas: 
+
+https://www.aerocivil.gov.co/autoridad-de-la-aviacion-civil/investigacion/Pages/Accidentes.aspx
+
+https://www.aerocivil.gov.co/autoridad-de-la-aviacion-civil/investigacion/Pages/IncidentesGraves.aspx
+
+Una vez generados los archivos planos, se procedió a perfilar los datos, encontrando errores de tipeo que incluyeron signos como  “_” en varios de los campos de la tabla. Así mismo uno de los atributos de la tabla correspondía a los enlaces para los informes preliminares y finales de las investigaciones de cada caso (incidente grave o accidente), que al convertirse en archivo plano perdieron su condición de hipervínculo, razón por la que se optó por mantener los atributos con los datos contenidos como campos tipo “string” que pudieran ser útil para el tomador de decisiones, al momento de requerir esta información de referencia.
+
+Por otro lado, el formato de las tablas encontradas, contenían diferenciales en el formato, entregando algunos datos en formato “# Mes- # día”, mientras otros los desplegaba en formato “# día - mes (letras)’. Entre otros. Una vez detectada esta condición a partir de PySpark y Pandas se corrigieron los formatos, entregando de manera individual “Mes” en formato “# mes”, “Año” en formato “#Año completo” y por último generar un IdFecha que pudiera concatenar “Mes”, ”-” , ”Año” igualando el formato del IdFecha del modelo de iteraciones anteriores, evitando la granularidad en la jerarquía “día” que no está contenida en el modelo actual. 
+
+A continuación se presenta el paso a paso del procedimiento de perfilamiento realizado:
 
 ```python
 import warnings
