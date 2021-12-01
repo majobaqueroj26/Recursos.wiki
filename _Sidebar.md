@@ -36,6 +36,6 @@
 * [Analisis](S7-Analisis)
 ----------
 #### Detalle de los requerimientos analíticos seleccionados 
-* [Requerimientos analiticos](S7-Nuevas-fuentes-de-datos)
+* [Requerimientos analiticos](S7-Requerimientos-analiticos)
 * [Mockups](S7-Perfilamiento-de-la-fuente-seleccionada)
 * [Avance de implementacion](S7-Diagrama-multidimensional-propuesto)
