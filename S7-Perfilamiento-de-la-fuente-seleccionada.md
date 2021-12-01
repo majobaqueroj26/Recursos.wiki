@@ -1,3 +1,6 @@
+Teniendo en cuenta las posibles fuentes de datos, la nueva fuente de datos seleccionada es Accidentes, pues consideramos que estos datos pueden ser de gran valor para Infraestructura Visible a la hora de realizar análisis que les permita entender otras perspectivas del negocio. A continuación se presenta el proceso detallado que se realizó para su perfilamiento 
+
+
 ```python
 import warnings
 warnings.filterwarnings('ignore')
@@ -14,23 +17,23 @@ from pyspark import SparkContext, SparkConf, SQLContext
 from pyspark.sql.types import FloatType, IntegerType, DateType, StringType, DoubleType,BinaryType
 from pyspark.sql.functions import udf, isnan, when, count, col, coalesce, lit, avg, mean, concat, concat_ws
 ```
+
 ```python
 spark_context = SparkContext()
 sql_context = SQLContext(spark_context)
 spark = sql_context.sparkSession
 spark.sparkContext.setLogLevel("WARN")
 ```
-
     Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
     Setting default log level to "WARN".
     To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
     21/11/30 19:17:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 
 
-# Integreación de fuentes de datos 
-## Perfilamiento y Transformación de los Datos
-## Accidentes
- Realizaremos un análisis exploratorio del conjunto de datos del archivo vuelos y obtendremos algunas observaciones.
+## Integración de fuentes de datos 
+### Perfilamiento y transformación de los datos
+### Accidentes
+ Realizaremos un análisis exploratorio del conjunto de datos del archivo accidentes construido a partir de las fuentes de datos de la página de la aerocivil y obtendremos algunas observaciones.
 
 
 ```python
@@ -222,9 +225,9 @@ accidentes.toPandas()
 
 
 
-### Selección y Organización de datos
+### Selección y organización de datos
 
-A partir de los objetivos del analisis y el modelo propuesto, se selecciona las variables o columnas a tener en cuenta.
+A partir de los objetivos del análisis y el modelo propuesto, se selecciona las variables o columnas a tener en cuenta.
 
 
 ```python
@@ -240,20 +243,6 @@ accidentes.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -397,7 +386,7 @@ accidentes.toPandas()
 
 
 
-## Limpieza de datos
+### Limpieza de datos
 
 
 
@@ -416,20 +405,6 @@ dfaccidentes[60:120]
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1121,24 +1096,6 @@ dfaccidentes['numeroAccidentes'] =dfaccidentes['numeroAccidentes'].astype(int)
 dfaccidentes = dfaccidentes[['idFecha','matricula', 'TipoEquipo', 'departamento', 'municipio', 'informeFinal', 'categoria']]
 dfaccidentes
 ```
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1291,9 +1248,9 @@ dfaccidentes.isnull().sum()
 
 
 
-### Analisis de cada uno de los valores Nulos
+### Análisis de cada uno de los valores nulos
 
-Primero se identifico la variable municipio la cual contenia 3 valores nulos, esta se corrigio volviendo a la fuente de datos e identificando el municipio al que pertenecia ese accidente, este error se genero a la hora de la descarga y manejo de los datos desde su feunte primaria.
+Primero se identificó la variable municipio la cual contenía 3 valores nulos, esta se corrigió volviendo a la fuente de datos e identificando el municipio al que pertenecía ese accidente, este error se generó a la hora de la descarga y manejo de los datos desde su fuente primaria.
 
 ### Identificación de los index nulos en la  variable municipio
 
@@ -1316,24 +1273,6 @@ nan_index
 ```python
 dfaccidentes[32:33]
 ```
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1362,9 +1301,6 @@ dfaccidentes[32:33]
 </table>
 </div>
 
-
-
-
 ```python
 dfaccidentes.loc[32, 'departamento'] = 'Cundinamarca'
 dfaccidentes.loc[32, 'municipio'] = 'Bogotá'
@@ -1372,22 +1308,6 @@ dfaccidentes[32:33]
 ```
 
 
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1424,24 +1344,6 @@ dfaccidentes[32:33]
 ```python
 dfaccidentes[80:81]
 ```
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1477,24 +1379,6 @@ dfaccidentes[80:81]
 dfaccidentes.loc[80, 'municipio'] = 'Bogotá'
 dfaccidentes[80:81]
 ```
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1531,24 +1415,6 @@ dfaccidentes[80:81]
 ```python
 dfaccidentes[84:85]
 ```
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1584,24 +1450,6 @@ dfaccidentes[84:85]
 dfaccidentes.loc[84, 'municipio'] = 'Bogotá'
 dfaccidentes[84:85]
 ```
-
-
-
-
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1633,7 +1481,7 @@ dfaccidentes[84:85]
 
 
 ### Identificación de los index nulos en la  variable informeFinal
-Utilizaremos el metodo "backfill", este rellena todos los valores NaN de Dataframe con el valor después del valor NaN en la misma columna. El método backfill se utilizara para la fila:
+Utilizaremos el método "backfill", esté rellena todos los valores NaN de Dataframe con el valor después del valor NaN en la misma columna. El método backfill se utilizara para la fila:
  - informeFinal
 
 
@@ -1654,7 +1502,7 @@ nan_index
 dfaccidentes['informeFinal']= dfaccidentes['informeFinal'].fillna(method="backfill")
 ```
 
-### Verifiamos que no queden valores Nulos
+### Verificación de valores nulos
 
 
 ```python
@@ -1675,7 +1523,7 @@ dfaccidentes.isnull().sum()
 
 
 
-### Verificar duplicados y eliminar duplicados
+### Verificación y eliminación de duplicados
 
 
 ```python
@@ -1689,7 +1537,6 @@ dfaccidentes.duplicated().sum()
 
 
 
-### Eliminamos los valores duplicados
 
 
 ```python
@@ -1704,9 +1551,9 @@ dfaccidentes.duplicated().sum()
 
 
 
-# Análisis de la fuente de datos
+### Análisis de la fuente de datos
 
-A continuación se cuenta con los datos seleccionados para la integración de esta fuente. Como primera variable o columna tenemos el **idFecha** la cual hace referencia a la concatenación del año y el mes en que ocurrio el accidente, siguiente 2 columnas se refiera al **año** y **mes** anteriormente descrito. En la cuarta columna se cuenta con la **matrícula** del avion, seguida de tu **tipoEquipo** el cual determiina el tipo de aeronave que se utilizo. Por ultimo para resaltar esta el **municipio**, **departamento**, **categoria** y **numero de accidente**, las cuales nos ayudaran a definir en donde, si fue un accidente grave y la cantidad por avion.
+A continuación se cuenta con los datos seleccionados para la integración de esta fuente. Como primera variable o columna tenemos el **idFecha** la cual hace referencia a la concatenación del año y el mes en que ocurrió el accidente, siguiente 2 columnas se refiera al **año** y **mes** anteriormente descrito. En la cuarta columna se cuenta con la **matrícula** del avión, seguida de tu **tipoEquipo** el cual determina el tipo de aeronave que se utilizó. Por último para resaltar esta el **municipio**, **departamento**, **categoria** y **numero de accidente**, las cuales nos ayudaran a definir en donde, si fue un accidente grave y la cantidad por avión.
 
 
 ```python
@@ -1729,7 +1576,7 @@ dfaccidentes.info()
     memory usage: 11.7+ KB
 
 
-## Número de TipoEquipo y distribución
+### Número de TipoEquipo y distribución
 
 
 ```python
@@ -1743,20 +1590,7 @@ pd.DataFrame(dfaccidentes['TipoEquipo'].value_counts()).join(dfaccidentes['TipoE
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1828,7 +1662,7 @@ pd.DataFrame(dfaccidentes['TipoEquipo'].value_counts()).join(dfaccidentes['TipoE
 
 
 
-### Remplazo de valores de TipoEquipo que tengan dos nombres, dejando unicamente el primero
+### Reemplazo de valores de TipoEquipo que tengan dos nombres dejando únicamente el primero
 
 
 ```python
@@ -1840,7 +1674,7 @@ dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('A320/A320'
 dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('D328/JS41','D328')
 ```
 
-## Número de departamento y distribución
+### Número de departamento y distribución
 
 
 ```python
@@ -1854,20 +1688,6 @@ pd.DataFrame(dfaccidentes['departamento'].value_counts()).join(dfaccidentes['dep
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1939,7 +1759,7 @@ pd.DataFrame(dfaccidentes['departamento'].value_counts()).join(dfaccidentes['dep
 
 
 
-## Número de municipio y distribución
+### Número de municipio y distribución
 
 
 
@@ -1954,20 +1774,6 @@ pd.DataFrame(dfaccidentes['municipio'].value_counts()).join(dfaccidentes['munici
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2054,20 +1860,6 @@ pd.DataFrame(dfaccidentes['categoria'].value_counts()).join(dfaccidentes['catego
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2093,7 +1885,7 @@ pd.DataFrame(dfaccidentes['categoria'].value_counts()).join(dfaccidentes['catego
 
 
 
-### Forma de los datos Final
+### Datos finales
 
 
 ```python
@@ -2102,12 +1894,3 @@ print(f'row_number: {dfaccidentes.shape[0]} ,', f'columns_number: {dfaccidentes.
 ```
 
     row_number: 199 , columns_number: 7
-
-
-# Restructuración del Modelo-Diagrama Multidimensional con integración de fuente Accidentes
-
-De manera paralela se adelantaba la definición gráfica del modelo en la aplicación GenMyModel, con el objetivo de actualizar la estructura de tablas dimensión y de hechos contenida en la iteración anterior.
-
-Este proceso incluyó actualizar para el modelo una nueva tabla de hechos **“HechoAccidentes”** con todos los atributos útiles anteriormente perfilados y analizados.
-
-Las nuevas asociaciones para la tabla de hechos **“HechoAccidentes”** consiste en relacionar el atributo  **“idEquipo”** con su homónimo en la dimensión **“Equipo”**. 
