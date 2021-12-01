@@ -34,3 +34,8 @@
 * [Proceso ETL porpuesto](S7-Proceso-ETL-propuesto)
 * [Dimensiones y tablas de hechos creadas](S7-Creación-de-dimensiones-y-tablas-de-hechos)
 * [Analisis](S7-Analisis)
+----------
+#### Detalle de los requerimientos analíticos seleccionados 
+* [Requerimientos analiticos](S7-Nuevas-fuentes-de-datos)
+* [Mockups](S7-Perfilamiento-de-la-fuente-seleccionada)
+* [Avance de implementacion](S7-Diagrama-multidimensional-propuesto)
