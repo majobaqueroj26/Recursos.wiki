@@ -1,5 +1,5 @@
 ## Proceso ETL
-Teniendo en cuenta el modelo multidimensional propuesto, se llevó a cabo la implementación de proceso ETL. A continuación se encuentran el detalle de los pasos realizados para su desarrollo:
+Teniendo en cuenta el modelo multidimensional propuesto, se llevó a cabo la implementación del proceso ETL. A continuación se encuentran el detalle de los pasos realizados para su desarrollo:
 
 ### Creación Tabla Hechos Accidentes
 
