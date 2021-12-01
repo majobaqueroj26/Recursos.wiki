@@ -32,5 +32,5 @@
 * [Perfilamiento de la nueva fuente de datos](S5-Resultado-de-la-creación-del-cubo-OLAP)
 * [Modelo multidimensional propuesto](S5-Presentación-a-una-junta-directiva-mostrando-la-utilidad-del-análisis-OLAP-construido)
 * [Proceso ETL porpuesto]
-* [Dimensiones y tablas de hehcos creadas]
+* [Dimensiones y tablas de hehcos creadas](S7-Creación-de-dimensiones-y-tablas-de-hechos)
 * [Analisis](S7-Analisis)
