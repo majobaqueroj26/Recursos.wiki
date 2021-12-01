@@ -5,3 +5,5 @@ De manera paralela se adelantaba la definición gráfica del modelo en la aplica
 Este proceso incluyó actualizar para el modelo una nueva tabla de hechos **“HechoAccidentes”** con todos los atributos útiles anteriormente perfilados y analizados.
 
 Las nuevas asociaciones para la tabla de hechos **“HechoAccidentes”** consiste en relacionar el atributo  **“idEquipo”** con su homónimo en la dimensión **“Equipo”**. 
+
+![Modelo Dimensional](https://github.com/majobaqueroj26/Recursos/blob/main/Diagrama_Dimensional.png "Diagrama Modelo Dimensional")
