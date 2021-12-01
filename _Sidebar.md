@@ -31,6 +31,6 @@
 * [Nuevas fuentes de datos](S7-Nuevas-fuentes-de-datos)
 * [Perfilamiento de la nueva fuente de datos](S7-Perfilamiento-de-la-fuente-seleccionada)
 * [Modelo multidimensional propuesto](S7-Diagrama-multidimensional-propuesto)
-* [Proceso ETL porpuesto]
+* [Proceso ETL porpuesto](S7-Proceso-ETL-propuesto)
 * [Dimensiones y tablas de hehcos creadas](S7-Creación-de-dimensiones-y-tablas-de-hechos)
 * [Analisis](S7-Analisis)
