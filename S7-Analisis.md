@@ -31,5 +31,9 @@ Con esto, el tomador de decisiones podría verificar el parque aeronáutico del 
 
 Por otro lado fortalecer programas de control sobre aeródromos no controlados, que son aquellos en donde ocurre una mayor accidentalidad e incidentalidad el país.  
 
+Evidencia Padlet:
+[Grafica2](https://github.com/majobaqueroj26/Recursos/blob/main/EvidenciaPadlet.png "Grafica")
+
+
 
 
