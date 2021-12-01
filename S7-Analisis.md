@@ -7,3 +7,9 @@ Con esta información para el caso de los análisis relacionados con la accident
 
 Teniendo en cuenta lo anterior, a continuacion se presenta la grafica de indicadores de priorizacion de analisis y desarrollo de los diferentes analisis propuestos:
 ![Grafica](https://github.com/majobaqueroj26/Recursos/blob/main/Grafica2.png "Grafica")
+
+Asimismo con la implementación de cubo OLAP estos son los resultados derivados de la integración de esta nueva fuente:
+![Grafica2](https://github.com/majobaqueroj26/Recursos/blob/main/Grafica3.png "Grafica")
+
+De lo anterior se puede observar que el tipo de equipo que mayor número de accidentes tuvo fue el C188 y los que mayores incidentes tuvieron incidentes graves fue el PA28. Por otro lado se puede decir que por departamento estos fueron los resultados:
+
