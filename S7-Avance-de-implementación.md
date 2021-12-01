@@ -3,3 +3,3044 @@ Si bien la nueva información proporcionada por Infraestructura Visible donde se
 https://github.com/majobaqueroj26/Recursos/wiki/S7-Diagrama-multidimensional-propuesto
 
 Teniendo en cuenta esto y realizando un avance del proceso ETL final, el proceso de perfilamiento con dichas fuentes de datos es el siguiente:
+
+```python
+import warnings
+warnings.filterwarnings('ignore')
+warnings.simplefilter('ignore')
+import pandas as pd
+
+from pyspark.sql.functions import year, month, dayofmonth
+from pyspark.sql import Window
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import *
+from pyspark.sql import functions
+from pyspark.sql.types import StructType
+from pyspark import SparkContext, SparkConf, SQLContext
+from pyspark.sql.types import FloatType, IntegerType, DateType, StringType, DoubleType,BinaryType
+from pyspark.sql.functions import udf, isnan, when, count, col, coalesce, lit, avg, mean, concat, concat_ws
+```
+
+
+```python
+spark_context = SparkContext()
+sql_context = SQLContext(spark_context)
+spark = sql_context.sparkSession
+spark.sparkContext.setLogLevel("WARN")
+```
+
+
+
+### Perfilamiento y transformación de los datos
+### Aeropuertos
+Realizaremos un análisis exploratorio del conjunto de datos del archivo aeropuertos y obtendremos algunas observaciones.
+
+
+```python
+aeropuertos = spark.read.load("aeropuertosEtapa3.csv", format = "csv", sep = ",", inferSchema = "true", header = "true")
+```
+
+### Tipos de las variables del dataframe
+
+
+```python
+aeropuertos.printSchema()
+```
+
+    root
+     |-- sigla: string (nullable = true)
+     |-- iata: string (nullable = true)
+     |-- nombre: string (nullable = true)
+     |-- municipio: string (nullable = true)
+     |-- departamento: string (nullable = true)
+     |-- categoria: string (nullable = true)
+     |-- latitud: double (nullable = true)
+     |-- longitud: double (nullable = true)
+     |-- propietario: string (nullable = true)
+     |-- explotador: string (nullable = true)
+     |-- longitud_pista: double (nullable = true)
+     |-- ancho_pista: double (nullable = true)
+     |-- pbmo: double (nullable = true)
+     |-- elevacion: double (nullable = true)
+     |-- resolucion: string (nullable = true)
+     |-- fecha_construccion: string (nullable = true)
+     |-- fecha_vigencia: string (nullable = true)
+     |-- clase: string (nullable = true)
+     |-- tipo: string (nullable = true)
+     |-- numero_vuelos_origen: double (nullable = true)
+     |-- gcd_departamento: integer (nullable = true)
+     |-- gcd_municipio: integer (nullable = true)
+     |-- Ano: integer (nullable = true)
+    
+
+
+
+```python
+aeropuertos.toPandas()
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sigla</th>
+      <th>iata</th>
+      <th>nombre</th>
+      <th>municipio</th>
+      <th>departamento</th>
+      <th>categoria</th>
+      <th>latitud</th>
+      <th>longitud</th>
+      <th>propietario</th>
+      <th>explotador</th>
+      <th>...</th>
+      <th>elevacion</th>
+      <th>resolucion</th>
+      <th>fecha_construccion</th>
+      <th>fecha_vigencia</th>
+      <th>clase</th>
+      <th>tipo</th>
+      <th>numero_vuelos_origen</th>
+      <th>gcd_departamento</th>
+      <th>gcd_municipio</th>
+      <th>Ano</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>7FO</td>
+      <td>None</td>
+      <td>LA ISLA</td>
+      <td>Puerto Gaitán</td>
+      <td>Meta</td>
+      <td>Aeródromo</td>
+      <td>4.4211</td>
+      <td>-71.6271</td>
+      <td>LA ISLA Y EL ROSARIO S.A.</td>
+      <td>LA CEIBA S.A.</td>
+      <td>...</td>
+      <td>538.0</td>
+      <td>1325,000</td>
+      <td>2015-06-05</td>
+      <td>2018-06-11</td>
+      <td>1A</td>
+      <td>Fumigación</td>
+      <td>2.0</td>
+      <td>50</td>
+      <td>50568</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>7FO</td>
+      <td>None</td>
+      <td>LA ISLA</td>
+      <td>Puerto Gaitán</td>
+      <td>Meta</td>
+      <td>Aeródromo</td>
+      <td>4.4211</td>
+      <td>-71.6271</td>
+      <td>LA ISLA Y EL ROSARIO S.A.</td>
+      <td>LA CEIBA S.A.</td>
+      <td>...</td>
+      <td>538.0</td>
+      <td>1325,000</td>
+      <td>2015-06-05</td>
+      <td>2018-06-11</td>
+      <td>1A</td>
+      <td>Fumigación</td>
+      <td>2.0</td>
+      <td>50</td>
+      <td>50568</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>7FU</td>
+      <td>None</td>
+      <td>LA ESCONDIDA</td>
+      <td>Puerto Gaitán</td>
+      <td>Meta</td>
+      <td>Aeródromo</td>
+      <td>4.6108</td>
+      <td>-71.1935</td>
+      <td>PALMAS SICARARE S.A.S.</td>
+      <td>COSARGO S.A.S.</td>
+      <td>...</td>
+      <td>564.0</td>
+      <td>1843,000</td>
+      <td>2013-04-26</td>
+      <td>2016-05-07</td>
+      <td>1A</td>
+      <td>Aerocivil</td>
+      <td>24.0</td>
+      <td>50</td>
+      <td>50568</td>
+      <td>2014</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>7FU</td>
+      <td>None</td>
+      <td>LA ESCONDIDA</td>
+      <td>Puerto Gaitán</td>
+      <td>Meta</td>
+      <td>Aeródromo</td>
+      <td>4.6108</td>
+      <td>-71.1935</td>
+      <td>PALMAS SICARARE S.A.S.</td>
+      <td>COSARGO S.A.S.</td>
+      <td>...</td>
+      <td>564.0</td>
+      <td>1843,000</td>
+      <td>2013-04-26</td>
+      <td>2016-05-07</td>
+      <td>1A</td>
+      <td>Aerocivil</td>
+      <td>24.0</td>
+      <td>50</td>
+      <td>50568</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>7FU</td>
+      <td>None</td>
+      <td>LA ESCONDIDA</td>
+      <td>Puerto Gaitán</td>
+      <td>Meta</td>
+      <td>Aeródromo</td>
+      <td>4.6108</td>
+      <td>-71.1935</td>
+      <td>PALMAS SICARARE S.A.S.</td>
+      <td>COSARGO S.A.S.</td>
+      <td>...</td>
+      <td>564.0</td>
+      <td>1843,000</td>
+      <td>2013-04-26</td>
+      <td>2016-05-07</td>
+      <td>1A</td>
+      <td>Público</td>
+      <td>12.0</td>
+      <td>50</td>
+      <td>50568</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>1456</th>
+      <td>EET</td>
+      <td>None</td>
+      <td>EL ESCOBAL</td>
+      <td>Ibagué</td>
+      <td>Tolima</td>
+      <td>Aeródromo</td>
+      <td>4.3956</td>
+      <td>-75.0708</td>
+      <td>INVERSIONES AGROPECUARIAS DOIMA</td>
+      <td>SANIDAD VEGETAL CRUZ</td>
+      <td>...</td>
+      <td>2450.0</td>
+      <td>401,000</td>
+      <td>2014-01-31</td>
+      <td>2017-03-07</td>
+      <td>1A</td>
+      <td>Privado</td>
+      <td>0.0</td>
+      <td>73</td>
+      <td>73001</td>
+      <td>2018</td>
+    </tr>
+    <tr>
+      <th>1457</th>
+      <td>LJB</td>
+      <td>None</td>
+      <td>EL BORREGO</td>
+      <td>La Jagua de Ibirico</td>
+      <td>Cesar</td>
+      <td>Aeródromo</td>
+      <td>9.5851</td>
+      <td>-73.4519</td>
+      <td>DRUMMOND LTD.</td>
+      <td>DRUMMOND LTD.</td>
+      <td>...</td>
+      <td>253.0</td>
+      <td>5388,000</td>
+      <td>2014-10-28</td>
+      <td>None</td>
+      <td>3C</td>
+      <td>Privado</td>
+      <td>2112.0</td>
+      <td>20</td>
+      <td>20400</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1458</th>
+      <td>LJB</td>
+      <td>None</td>
+      <td>EL BORREGO</td>
+      <td>La Jagua de Ibirico</td>
+      <td>Cesar</td>
+      <td>Aeródromo</td>
+      <td>9.5851</td>
+      <td>-73.4519</td>
+      <td>DRUMMOND LTD.</td>
+      <td>DRUMMOND LTD.</td>
+      <td>...</td>
+      <td>253.0</td>
+      <td>5388,000</td>
+      <td>2014-10-28</td>
+      <td>None</td>
+      <td>3C</td>
+      <td>Fumigación</td>
+      <td>2219.0</td>
+      <td>20</td>
+      <td>20400</td>
+      <td>2018</td>
+    </tr>
+    <tr>
+      <th>1459</th>
+      <td>YPL</td>
+      <td>None</td>
+      <td>CIENAGA</td>
+      <td>Yopal</td>
+      <td>Casanare</td>
+      <td>Aeródromo</td>
+      <td>5.2481</td>
+      <td>-72.8686</td>
+      <td>ALVARO MALAVER</td>
+      <td>SER.FUM.AER.CAS-SFA</td>
+      <td>...</td>
+      <td>609.0</td>
+      <td>4216,000</td>
+      <td>2014-08-06</td>
+      <td>2017-09-04</td>
+      <td>1A</td>
+      <td>Aerocivil</td>
+      <td>51.0</td>
+      <td>85</td>
+      <td>85001</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1460</th>
+      <td>YPL</td>
+      <td>None</td>
+      <td>CIENAGA</td>
+      <td>Yopal</td>
+      <td>Casanare</td>
+      <td>Aeródromo</td>
+      <td>5.2481</td>
+      <td>-72.8686</td>
+      <td>ALVARO MALAVER</td>
+      <td>SER.FUM.AER.CAS-SFA</td>
+      <td>...</td>
+      <td>609.0</td>
+      <td>4216,000</td>
+      <td>2014-08-06</td>
+      <td>2017-09-04</td>
+      <td>1A</td>
+      <td>Aerocivil</td>
+      <td>57.0</td>
+      <td>85</td>
+      <td>85001</td>
+      <td>2018</td>
+    </tr>
+  </tbody>
+</table>
+<p>1461 rows × 23 columns</p>
+</div>
+
+
+
+### Forma de los datos
+
+
+```python
+print(f'row_number: {aeropuertos.count()} ,', f'columns_number: {len(aeropuertos.columns)}')
+```
+
+    row_number: 1461 , columns_number: 23
+
+
+### Análisis de la fuente de datos
+
+### Análisis valores NaN
+Verificar los valores perdidos NAN en cada columna del dataframe.
+
+**Aeropuertos**: Como podemos verificar en el DataFrame de aeropuertos la columna de 
+
+* pbmo: 238 valores nulos
+* propietario: 10 valores nulos
+* idFechaVigencia: 1083
+* iata: 1138
+* resolución: 19
+
+Ya que **iata y y fecha** vigencia tienen aproximadamente mas del 70% de sus datos en valores nulos, se procede a tomar la decisión de elimas estas variables.
+
+
+```python
+aeropuertos.toPandas().isnull().sum()
+```
+
+
+
+
+    sigla                      0
+    iata                    1138
+    nombre                     0
+    municipio                  0
+    departamento               0
+    categoria                  0
+    latitud                    0
+    longitud                   0
+    propietario               10
+    explotador                 0
+    longitud_pista             0
+    ancho_pista                0
+    pbmo                     238
+    elevacion                  0
+    resolucion                19
+    fecha_construccion         0
+    fecha_vigencia          1083
+    clase                      0
+    tipo                       0
+    numero_vuelos_origen       0
+    gcd_departamento           0
+    gcd_municipio              0
+    Ano                        0
+    dtype: int64
+
+
+
+### Selección de datos
+
+A partir de los objetivos del analisis y el modelo propuesto, se selecciona las variables o columnas a tener en cuenta.
+
+
+```python
+aeropuertos = aeropuertos.selectExpr('sigla','fecha_construccion as idFechaConstruccion',
+                                  'nombre as nombreAeropuerto', 'categoria','tipo', 'departamento','municipio',
+                                  'latitud','longitud','propietario','longitud_pista as longitudPista',
+                                  'ancho_pista as anchoPista', 'pbmo','elevacion', 'Ano as ano_flag')
+```
+
+
+```python
+dfaeropuertos = aeropuertos.toPandas()
+dfaeropuertos.info()
+
+```
+
+    <class 'pandas.core.frame.DataFrame'>
+    RangeIndex: 1461 entries, 0 to 1460
+    Data columns (total 15 columns):
+     #   Column               Non-Null Count  Dtype  
+    ---  ------               --------------  -----  
+     0   sigla                1461 non-null   object 
+     1   idFechaConstruccion  1461 non-null   object 
+     2   nombreAeropuerto     1461 non-null   object 
+     3   categoria            1461 non-null   object 
+     4   tipo                 1461 non-null   object 
+     5   departamento         1461 non-null   object 
+     6   municipio            1461 non-null   object 
+     7   latitud              1461 non-null   float64
+     8   longitud             1461 non-null   float64
+     9   propietario          1451 non-null   object 
+     10  longitudPista        1461 non-null   float64
+     11  anchoPista           1461 non-null   float64
+     12  pbmo                 1223 non-null   float64
+     13  elevacion            1461 non-null   float64
+     14  ano_flag             1461 non-null   int32  
+    dtypes: float64(6), int32(1), object(8)
+    memory usage: 165.6+ KB
+
+
+### Revisión valores dupliados y eliminación
+
+
+
+```python
+dfaeropuertos = dfaeropuertos.drop_duplicates()
+dfaeropuertos.duplicated().sum()
+```
+
+
+
+
+    0
+
+
+
+### Número de ano_flag y distribución
+
+
+```python
+print('Total de ano_flag unicas', len(dfaeropuertos.ano_flag.unique()))
+pd.DataFrame(dfaeropuertos['ano_flag'].value_counts()).join(dfaeropuertos['ano_flag'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de ano_flag unicas 5
+
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ano_flag_</th>
+      <th>ano_flag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2015</th>
+      <td>299</td>
+      <td>0.204654</td>
+    </tr>
+    <tr>
+      <th>2016</th>
+      <td>299</td>
+      <td>0.204654</td>
+    </tr>
+    <tr>
+      <th>2017</th>
+      <td>299</td>
+      <td>0.204654</td>
+    </tr>
+    <tr>
+      <th>2018</th>
+      <td>299</td>
+      <td>0.204654</td>
+    </tr>
+    <tr>
+      <th>2014</th>
+      <td>265</td>
+      <td>0.181383</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de sigla y distribución
+
+
+```python
+print('Total de sigla unicas', len(dfaeropuertos.sigla.unique()))
+pd.DataFrame(dfaeropuertos['sigla'].value_counts()).join(dfaeropuertos['sigla'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de sigla unicas 298
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sigla_</th>
+      <th>sigla</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CUC</th>
+      <td>10</td>
+      <td>0.006845</td>
+    </tr>
+    <tr>
+      <th>9LX</th>
+      <td>5</td>
+      <td>0.003422</td>
+    </tr>
+    <tr>
+      <th>ALV</th>
+      <td>5</td>
+      <td>0.003422</td>
+    </tr>
+    <tr>
+      <th>AGY</th>
+      <td>5</td>
+      <td>0.003422</td>
+    </tr>
+    <tr>
+      <th>AGU</th>
+      <td>5</td>
+      <td>0.003422</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>7IH</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>7IG</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>7IF</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>7IE</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>7FO</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+  </tbody>
+</table>
+<p>298 rows × 2 columns</p>
+</div>
+
+
+
+
+```python
+dfaeropuertos[dfaeropuertos['sigla']=='CUC']
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sigla</th>
+      <th>idFechaConstruccion</th>
+      <th>nombreAeropuerto</th>
+      <th>categoria</th>
+      <th>tipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>latitud</th>
+      <th>longitud</th>
+      <th>propietario</th>
+      <th>longitudPista</th>
+      <th>anchoPista</th>
+      <th>pbmo</th>
+      <th>elevacion</th>
+      <th>ano_flag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>683</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA</td>
+      <td>Internacional</td>
+      <td>Aerocivil</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>2782.0</td>
+      <td>60.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2014</td>
+    </tr>
+    <tr>
+      <th>684</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA</td>
+      <td>Internacional</td>
+      <td>Público</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>3484.0</td>
+      <td>120.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>685</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA</td>
+      <td>Internacional</td>
+      <td>Público</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>5359.0</td>
+      <td>159.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>686</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA No.2</td>
+      <td>Internacional</td>
+      <td>Público</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>1131.0</td>
+      <td>2.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2014</td>
+    </tr>
+    <tr>
+      <th>687</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA No.2</td>
+      <td>Internacional</td>
+      <td>Privado</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>574.0</td>
+      <td>0.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>688</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA No.2</td>
+      <td>Internacional</td>
+      <td>Privado</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>129.0</td>
+      <td>0.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>1175</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA</td>
+      <td>Internacional</td>
+      <td>Fumigación</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>3718.0</td>
+      <td>30.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1176</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA</td>
+      <td>Internacional</td>
+      <td>Fumigación</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>4768.0</td>
+      <td>30.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2018</td>
+    </tr>
+    <tr>
+      <th>1177</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA No.2</td>
+      <td>Internacional</td>
+      <td>Público</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>3790.0</td>
+      <td>20.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1178</th>
+      <td>CUC</td>
+      <td>1987-02-02</td>
+      <td>CAMILO DAZA No.2</td>
+      <td>Internacional</td>
+      <td>Fumigación</td>
+      <td>Norte de Santander</td>
+      <td>San José de Cúcuta</td>
+      <td>7.9274</td>
+      <td>-72.5116</td>
+      <td>AEROCIVIL</td>
+      <td>5337.0</td>
+      <td>7.0</td>
+      <td>NaN</td>
+      <td>1027.0</td>
+      <td>2018</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+```python
+dfaeropuertos[dfaeropuertos['sigla']=='BAQ']
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sigla</th>
+      <th>idFechaConstruccion</th>
+      <th>nombreAeropuerto</th>
+      <th>categoria</th>
+      <th>tipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>latitud</th>
+      <th>longitud</th>
+      <th>propietario</th>
+      <th>longitudPista</th>
+      <th>anchoPista</th>
+      <th>pbmo</th>
+      <th>elevacion</th>
+      <th>ano_flag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>627</th>
+      <td>BAQ</td>
+      <td>2015-05-15</td>
+      <td>ERNESTO CORTISSOZ</td>
+      <td>Internacional</td>
+      <td>Privado</td>
+      <td>Atlántico</td>
+      <td>Barranquilla</td>
+      <td>10.8896</td>
+      <td>-74.7809</td>
+      <td>AEROCIVIL</td>
+      <td>3516.0</td>
+      <td>75.0</td>
+      <td>NaN</td>
+      <td>98.0</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>628</th>
+      <td>BAQ</td>
+      <td>2015-05-15</td>
+      <td>ERNESTO CORTISSOZ</td>
+      <td>Internacional</td>
+      <td>Aerocivil</td>
+      <td>Atlántico</td>
+      <td>Barranquilla</td>
+      <td>10.8896</td>
+      <td>-74.7809</td>
+      <td>AEROCIVIL</td>
+      <td>3842.0</td>
+      <td>144.0</td>
+      <td>NaN</td>
+      <td>98.0</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>1449</th>
+      <td>BAQ</td>
+      <td>2015-05-15</td>
+      <td>ERNESTO CORTISSOZ</td>
+      <td>Internacional</td>
+      <td>Aerocivil</td>
+      <td>Atlántico</td>
+      <td>Barranquilla</td>
+      <td>10.8896</td>
+      <td>-74.7809</td>
+      <td>AEROCIVIL</td>
+      <td>309.0</td>
+      <td>90.0</td>
+      <td>NaN</td>
+      <td>98.0</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1450</th>
+      <td>BAQ</td>
+      <td>2015-05-15</td>
+      <td>ERNESTO CORTISSOZ</td>
+      <td>Internacional</td>
+      <td>Aerocivil</td>
+      <td>Atlántico</td>
+      <td>Barranquilla</td>
+      <td>10.8896</td>
+      <td>-74.7809</td>
+      <td>AEROCIVIL</td>
+      <td>141.0</td>
+      <td>96.0</td>
+      <td>NaN</td>
+      <td>98.0</td>
+      <td>2018</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de nombre de aeropuerto y distribución
+
+
+```python
+print('Total de nombreAeropuerto unicas', len(dfaeropuertos.nombreAeropuerto.unique()))
+pd.DataFrame(dfaeropuertos['nombreAeropuerto'].value_counts()).join(dfaeropuertos['nombreAeropuerto'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de nombreAeropuerto unicas 289
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>nombreAeropuerto_</th>
+      <th>nombreAeropuerto</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>SAN FELIPE</th>
+      <td>10</td>
+      <td>0.006845</td>
+    </tr>
+    <tr>
+      <th>GUSTAVO ROJAS PINILLA</th>
+      <td>10</td>
+      <td>0.006845</td>
+    </tr>
+    <tr>
+      <th>AGUA BLANCA</th>
+      <td>10</td>
+      <td>0.006845</td>
+    </tr>
+    <tr>
+      <th>SAN JUAN</th>
+      <td>10</td>
+      <td>0.006845</td>
+    </tr>
+    <tr>
+      <th>AGUAS CLARAS</th>
+      <td>10</td>
+      <td>0.006845</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>SAN CARLOS - CA</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>VILLA VERONICA</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>LA DALIA</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>BOSQUES DE LA PRIMAVERA</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+    <tr>
+      <th>LA ISLA</th>
+      <td>4</td>
+      <td>0.002738</td>
+    </tr>
+  </tbody>
+</table>
+<p>289 rows × 2 columns</p>
+</div>
+
+
+
+### Número de Nombre de pbmo y distribución
+
+
+```python
+print('Total de pbmo unicas', len(dfaeropuertos.pbmo.unique()))
+pd.DataFrame(dfaeropuertos['pbmo'].value_counts()).join(dfaeropuertos['pbmo'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de pbmo unicas 40
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>pbmo_</th>
+      <th>pbmo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2000.0</th>
+      <td>403</td>
+      <td>0.329518</td>
+    </tr>
+    <tr>
+      <th>500.0</th>
+      <td>132</td>
+      <td>0.107931</td>
+    </tr>
+    <tr>
+      <th>3000.0</th>
+      <td>130</td>
+      <td>0.106296</td>
+    </tr>
+    <tr>
+      <th>5000.0</th>
+      <td>78</td>
+      <td>0.063778</td>
+    </tr>
+    <tr>
+      <th>3500.0</th>
+      <td>69</td>
+      <td>0.056419</td>
+    </tr>
+    <tr>
+      <th>2500.0</th>
+      <td>62</td>
+      <td>0.050695</td>
+    </tr>
+    <tr>
+      <th>12202.0</th>
+      <td>59</td>
+      <td>0.048242</td>
+    </tr>
+    <tr>
+      <th>4000.0</th>
+      <td>39</td>
+      <td>0.031889</td>
+    </tr>
+    <tr>
+      <th>400.0</th>
+      <td>25</td>
+      <td>0.020442</td>
+    </tr>
+    <tr>
+      <th>4500.0</th>
+      <td>20</td>
+      <td>0.016353</td>
+    </tr>
+    <tr>
+      <th>33112.0</th>
+      <td>15</td>
+      <td>0.012265</td>
+    </tr>
+    <tr>
+      <th>5500.0</th>
+      <td>15</td>
+      <td>0.012265</td>
+    </tr>
+    <tr>
+      <th>1650.0</th>
+      <td>15</td>
+      <td>0.012265</td>
+    </tr>
+    <tr>
+      <th>25000.0</th>
+      <td>10</td>
+      <td>0.008177</td>
+    </tr>
+    <tr>
+      <th>5670.0</th>
+      <td>10</td>
+      <td>0.008177</td>
+    </tr>
+    <tr>
+      <th>2300.0</th>
+      <td>10</td>
+      <td>0.008177</td>
+    </tr>
+    <tr>
+      <th>4800.0</th>
+      <td>10</td>
+      <td>0.008177</td>
+    </tr>
+    <tr>
+      <th>12000.0</th>
+      <td>10</td>
+      <td>0.008177</td>
+    </tr>
+    <tr>
+      <th>10000.0</th>
+      <td>9</td>
+      <td>0.007359</td>
+    </tr>
+    <tr>
+      <th>6500.0</th>
+      <td>9</td>
+      <td>0.007359</td>
+    </tr>
+    <tr>
+      <th>800.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>6400.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>63196.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>29000.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>11400.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>4950.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>19000.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>16300.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>1000.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>61100.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>7000.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>19045.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>6000.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>27000.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>3600.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>9500.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>12200.0</th>
+      <td>5</td>
+      <td>0.004088</td>
+    </tr>
+    <tr>
+      <th>2800.0</th>
+      <td>4</td>
+      <td>0.003271</td>
+    </tr>
+    <tr>
+      <th>7500.0</th>
+      <td>4</td>
+      <td>0.003271</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de nombre de propietario y distribución
+
+
+```python
+print('Total de propietarios unicus', len(dfaeropuertos.propietario.unique()))
+pd.DataFrame(dfaeropuertos['propietario'].value_counts()).join(dfaeropuertos['propietario'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de propietarios unicus 200
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>propietario_</th>
+      <th>propietario</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>AEROCIVIL</th>
+      <td>289</td>
+      <td>0.199173</td>
+    </tr>
+    <tr>
+      <th>MUNICIPIO</th>
+      <td>135</td>
+      <td>0.093039</td>
+    </tr>
+    <tr>
+      <th>GOBERNACION</th>
+      <td>34</td>
+      <td>0.023432</td>
+    </tr>
+    <tr>
+      <th>RESGUARDO INDIGENA</th>
+      <td>20</td>
+      <td>0.013784</td>
+    </tr>
+    <tr>
+      <th>EFA LTDA.</th>
+      <td>10</td>
+      <td>0.006892</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>MARTHA L. PAN A.</th>
+      <td>4</td>
+      <td>0.002757</td>
+    </tr>
+    <tr>
+      <th>LUIS A. SANTOS</th>
+      <td>4</td>
+      <td>0.002757</td>
+    </tr>
+    <tr>
+      <th>AGROPECUARIA MARIPANATO SAS</th>
+      <td>4</td>
+      <td>0.002757</td>
+    </tr>
+    <tr>
+      <th>FLORINDA ADAN GARCIA</th>
+      <td>4</td>
+      <td>0.002757</td>
+    </tr>
+    <tr>
+      <th>JOSE A. REINA P.</th>
+      <td>4</td>
+      <td>0.002757</td>
+    </tr>
+  </tbody>
+</table>
+<p>199 rows × 2 columns</p>
+</div>
+
+
+
+### Reemplazo y verificación valores nulos
+
+Teniendo en cuenta el mismo análisis anterior y la distribución de los datos se procede a remplazar los valores nulos de la siguiente manera mostrada
+
+
+```python
+
+dfaeropuertos['pbmo'] = dfaeropuertos['pbmo'].fillna(2000)
+dfaeropuertos['propietario'] = dfaeropuertos['propietario'].replace()
+dfaeropuertos.isnull().sum()
+```
+
+
+
+
+    sigla                  0
+    idFechaConstruccion    0
+    nombreAeropuerto       0
+    categoria              0
+    tipo                   0
+    departamento           0
+    municipio              0
+    latitud                0
+    longitud               0
+    propietario            0
+    longitudPista          0
+    anchoPista             0
+    pbmo                   0
+    elevacion              0
+    ano_flag               0
+    dtype: int64
+
+
+
+
+```python
+dfaeropuertos
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sigla</th>
+      <th>idFechaConstruccion</th>
+      <th>nombreAeropuerto</th>
+      <th>categoria</th>
+      <th>tipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>latitud</th>
+      <th>longitud</th>
+      <th>propietario</th>
+      <th>longitudPista</th>
+      <th>anchoPista</th>
+      <th>pbmo</th>
+      <th>elevacion</th>
+      <th>ano_flag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>7FO</td>
+      <td>2015-06-05</td>
+      <td>LA ISLA</td>
+      <td>Aeródromo</td>
+      <td>Fumigación</td>
+      <td>Meta</td>
+      <td>Puerto Gaitán</td>
+      <td>4.4211</td>
+      <td>-71.6271</td>
+      <td>LA ISLA Y EL ROSARIO S.A.</td>
+      <td>1079.0</td>
+      <td>19.0</td>
+      <td>3000.0</td>
+      <td>538.0</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>7FO</td>
+      <td>2015-06-05</td>
+      <td>LA ISLA</td>
+      <td>Aeródromo</td>
+      <td>Fumigación</td>
+      <td>Meta</td>
+      <td>Puerto Gaitán</td>
+      <td>4.4211</td>
+      <td>-71.6271</td>
+      <td>LA ISLA Y EL ROSARIO S.A.</td>
+      <td>1321.0</td>
+      <td>38.0</td>
+      <td>3000.0</td>
+      <td>538.0</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>7FU</td>
+      <td>2013-04-26</td>
+      <td>LA ESCONDIDA</td>
+      <td>Aeródromo</td>
+      <td>Aerocivil</td>
+      <td>Meta</td>
+      <td>Puerto Gaitán</td>
+      <td>4.6108</td>
+      <td>-71.1935</td>
+      <td>PALMAS SICARARE S.A.S.</td>
+      <td>2141.0</td>
+      <td>17.0</td>
+      <td>5000.0</td>
+      <td>564.0</td>
+      <td>2014</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>7FU</td>
+      <td>2013-04-26</td>
+      <td>LA ESCONDIDA</td>
+      <td>Aeródromo</td>
+      <td>Aerocivil</td>
+      <td>Meta</td>
+      <td>Puerto Gaitán</td>
+      <td>4.6108</td>
+      <td>-71.1935</td>
+      <td>PALMAS SICARARE S.A.S.</td>
+      <td>3853.0</td>
+      <td>5.0</td>
+      <td>5000.0</td>
+      <td>564.0</td>
+      <td>2015</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>7FU</td>
+      <td>2013-04-26</td>
+      <td>LA ESCONDIDA</td>
+      <td>Aeródromo</td>
+      <td>Público</td>
+      <td>Meta</td>
+      <td>Puerto Gaitán</td>
+      <td>4.6108</td>
+      <td>-71.1935</td>
+      <td>PALMAS SICARARE S.A.S.</td>
+      <td>6667.0</td>
+      <td>5.0</td>
+      <td>5000.0</td>
+      <td>564.0</td>
+      <td>2016</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>1456</th>
+      <td>EET</td>
+      <td>2014-01-31</td>
+      <td>EL ESCOBAL</td>
+      <td>Aeródromo</td>
+      <td>Privado</td>
+      <td>Tolima</td>
+      <td>Ibagué</td>
+      <td>4.3956</td>
+      <td>-75.0708</td>
+      <td>INVERSIONES AGROPECUARIAS DOIMA</td>
+      <td>215.0</td>
+      <td>10.0</td>
+      <td>2000.0</td>
+      <td>2450.0</td>
+      <td>2018</td>
+    </tr>
+    <tr>
+      <th>1457</th>
+      <td>LJB</td>
+      <td>2014-10-28</td>
+      <td>EL BORREGO</td>
+      <td>Aeródromo</td>
+      <td>Privado</td>
+      <td>Cesar</td>
+      <td>La Jagua de Ibirico</td>
+      <td>9.5851</td>
+      <td>-73.4519</td>
+      <td>DRUMMOND LTD.</td>
+      <td>1217.0</td>
+      <td>56.0</td>
+      <td>2000.0</td>
+      <td>253.0</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1458</th>
+      <td>LJB</td>
+      <td>2014-10-28</td>
+      <td>EL BORREGO</td>
+      <td>Aeródromo</td>
+      <td>Fumigación</td>
+      <td>Cesar</td>
+      <td>La Jagua de Ibirico</td>
+      <td>9.5851</td>
+      <td>-73.4519</td>
+      <td>DRUMMOND LTD.</td>
+      <td>957.0</td>
+      <td>108.0</td>
+      <td>2000.0</td>
+      <td>253.0</td>
+      <td>2018</td>
+    </tr>
+    <tr>
+      <th>1459</th>
+      <td>YPL</td>
+      <td>2014-08-06</td>
+      <td>CIENAGA</td>
+      <td>Aeródromo</td>
+      <td>Aerocivil</td>
+      <td>Casanare</td>
+      <td>Yopal</td>
+      <td>5.2481</td>
+      <td>-72.8686</td>
+      <td>ALVARO MALAVER</td>
+      <td>608.0</td>
+      <td>10.0</td>
+      <td>2000.0</td>
+      <td>609.0</td>
+      <td>2017</td>
+    </tr>
+    <tr>
+      <th>1460</th>
+      <td>YPL</td>
+      <td>2014-08-06</td>
+      <td>CIENAGA</td>
+      <td>Aeródromo</td>
+      <td>Aerocivil</td>
+      <td>Casanare</td>
+      <td>Yopal</td>
+      <td>5.2481</td>
+      <td>-72.8686</td>
+      <td>ALVARO MALAVER</td>
+      <td>84.0</td>
+      <td>19.0</td>
+      <td>2000.0</td>
+      <td>609.0</td>
+      <td>2018</td>
+    </tr>
+  </tbody>
+</table>
+<p>1461 rows × 15 columns</p>
+</div>
+
+
+
+### Perfilamiento y transformación de los datos
+### Vuelos
+Realizaremos un análisis exploratorio del conjunto de datos del archivo vuelos y obtendremos algunas observaciones.
+
+
+```python
+vuelos = spark.read.load("vuelosEtapa3.csv", format = "csv", sep = ",", inferSchema = "true", header = "true")
+```
+
+    
+
+### Tipos de las variables del dataframe
+
+
+```python
+vuelos.printSchema()
+```
+
+    root
+     |-- ano: integer (nullable = true)
+     |-- mes: integer (nullable = true)
+     |-- origen: string (nullable = true)
+     |-- destino: string (nullable = true)
+     |-- tipo_equipo: string (nullable = true)
+     |-- tipo_vuelo: string (nullable = true)
+     |-- trafico: string (nullable = true)
+     |-- empresa: string (nullable = true)
+     |-- vuelos: integer (nullable = true)
+     |-- sillas: integer (nullable = true)
+     |-- carga_ofrecida: double (nullable = true)
+     |-- pasajeros: integer (nullable = true)
+     |-- carga_bordo: double (nullable = true)
+    
+
+
+
+```python
+vuelos.toPandas()
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ano</th>
+      <th>mes</th>
+      <th>origen</th>
+      <th>destino</th>
+      <th>tipo_equipo</th>
+      <th>tipo_vuelo</th>
+      <th>trafico</th>
+      <th>empresa</th>
+      <th>vuelos</th>
+      <th>sillas</th>
+      <th>carga_ofrecida</th>
+      <th>pasajeros</th>
+      <th>carga_bordo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2016</td>
+      <td>11</td>
+      <td>BOG</td>
+      <td>MDE</td>
+      <td>R722</td>
+      <td>R</td>
+      <td>N</td>
+      <td>LAS</td>
+      <td>3</td>
+      <td>0</td>
+      <td>72000.0</td>
+      <td>0</td>
+      <td>60146.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2014</td>
+      <td>2</td>
+      <td>EOH</td>
+      <td>BGA</td>
+      <td>JS32</td>
+      <td>R</td>
+      <td>N</td>
+      <td>AEROLINEA DE ANTIOQUIA S.A.</td>
+      <td>45</td>
+      <td>766</td>
+      <td>112220.0</td>
+      <td>439</td>
+      <td>999.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2017</td>
+      <td>4</td>
+      <td>VDF</td>
+      <td>EOH</td>
+      <td>C210</td>
+      <td>T</td>
+      <td>N</td>
+      <td>HELI JET SAS</td>
+      <td>15</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>60</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2018</td>
+      <td>12</td>
+      <td>PEI</td>
+      <td>EOH</td>
+      <td>C303</td>
+      <td>T</td>
+      <td>N</td>
+      <td>HELI JET SAS</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>3</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2018</td>
+      <td>12</td>
+      <td>LMC</td>
+      <td>BOG</td>
+      <td>JS32</td>
+      <td>T</td>
+      <td>N</td>
+      <td>SARPA S.A.S</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>3</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>96341</th>
+      <td>2016</td>
+      <td>12</td>
+      <td>MVP</td>
+      <td>VVC</td>
+      <td>DC3</td>
+      <td>R</td>
+      <td>N</td>
+      <td>ALIANSA</td>
+      <td>1</td>
+      <td>19</td>
+      <td>1400.0</td>
+      <td>11</td>
+      <td>400.0</td>
+    </tr>
+    <tr>
+      <th>96342</th>
+      <td>2016</td>
+      <td>12</td>
+      <td>MVP</td>
+      <td>VVC</td>
+      <td>DC3T</td>
+      <td>R</td>
+      <td>N</td>
+      <td>ALIANSA</td>
+      <td>7</td>
+      <td>133</td>
+      <td>23800.0</td>
+      <td>100</td>
+      <td>1600.0</td>
+    </tr>
+    <tr>
+      <th>96343</th>
+      <td>2016</td>
+      <td>12</td>
+      <td>VVC</td>
+      <td>EJA</td>
+      <td>DC3T</td>
+      <td>R</td>
+      <td>N</td>
+      <td>ALIANSA</td>
+      <td>1</td>
+      <td>0</td>
+      <td>2150.0</td>
+      <td>0</td>
+      <td>2150.0</td>
+    </tr>
+    <tr>
+      <th>96344</th>
+      <td>2016</td>
+      <td>12</td>
+      <td>VVC</td>
+      <td>MVP</td>
+      <td>DC3</td>
+      <td>R</td>
+      <td>N</td>
+      <td>ALIANSA</td>
+      <td>1</td>
+      <td>10</td>
+      <td>1640.0</td>
+      <td>10</td>
+      <td>1640.0</td>
+    </tr>
+    <tr>
+      <th>96345</th>
+      <td>2016</td>
+      <td>12</td>
+      <td>VVC</td>
+      <td>MVP</td>
+      <td>DC3T</td>
+      <td>R</td>
+      <td>N</td>
+      <td>ALIANSA</td>
+      <td>8</td>
+      <td>133</td>
+      <td>27490.0</td>
+      <td>98</td>
+      <td>21950.0</td>
+    </tr>
+  </tbody>
+</table>
+<p>96346 rows × 13 columns</p>
+</div>
+
+
+
+### Forma de los datos
+
+
+```python
+print(f'row_number: {vuelos.count()} ,', f'columns_number: {len(vuelos.columns)}')
+```
+
+    row_number: 96346 , columns_number: 13
+
+
+### Análisis de la fuente de datos
+
+### Análisis valores NaN
+Verificar los valores perdidos NAN en cada columna del dataframe.
+
+**Aeropuertos**: Como podemos verificar en el DataFrame de aeropuertos la columna de 
+
+* carga_bordo: 2
+
+
+
+```python
+vuelos.toPandas().isnull().sum()
+```
+
+
+
+
+    ano               0
+    mes               0
+    origen            0
+    destino           0
+    tipo_equipo       0
+    tipo_vuelo        0
+    trafico           0
+    empresa           0
+    vuelos            0
+    sillas            0
+    carga_ofrecida    0
+    pasajeros         0
+    carga_bordo       2
+    dtype: int64
+
+
+
+### Remover y verificar los valores nulos
+
+
+```python
+vuelos = vuelos.na.drop()
+vuelos.toPandas().isnull().sum()
+```
+
+
+
+
+    ano               0
+    mes               0
+    origen            0
+    destino           0
+    tipo_equipo       0
+    tipo_vuelo        0
+    trafico           0
+    empresa           0
+    vuelos            0
+    sillas            0
+    carga_ofrecida    0
+    pasajeros         0
+    carga_bordo       0
+    dtype: int64
+
+
+
+### Verificar y Remover valores o filas duplicadas
+
+
+```python
+vuelos.toPandas().duplicated().sum()
+```
+
+
+
+
+    0
+
+
+
+
+```python
+vuelos = vuelos.dropDuplicates()
+
+```
+
+### Selección de datos
+
+De acuerdo al modelo, se seleccionara las variables o columnas a tener en cuenta
+
+
+```python
+vuelos = vuelos.selectExpr('ano', 'mes','origen','destino', 
+                         'tipo_equipo as tipoEquipo','tipo_vuelo as tipoVuelo',
+                         'trafico as tipoTrafico','empresa','vuelos as numeroVuelos',
+                          'sillas as numeroSillas', 'carga_ofrecida as cargaOfrecida', 
+                           'pasajeros as numeroPasajeros','carga_bordo as cargaAbordo'
+                         )
+```
+
+
+```python
+vuelos.toPandas()
+```
+
+    
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ano</th>
+      <th>mes</th>
+      <th>origen</th>
+      <th>destino</th>
+      <th>tipoEquipo</th>
+      <th>tipoVuelo</th>
+      <th>tipoTrafico</th>
+      <th>empresa</th>
+      <th>numeroVuelos</th>
+      <th>numeroSillas</th>
+      <th>cargaOfrecida</th>
+      <th>numeroPasajeros</th>
+      <th>cargaAbordo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2016</td>
+      <td>4</td>
+      <td>IBE</td>
+      <td>EOH</td>
+      <td>C303</td>
+      <td>T</td>
+      <td>N</td>
+      <td>AEROCHARTER ANDINA S.A.S.</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2010</td>
+      <td>4</td>
+      <td>MVP</td>
+      <td>MIS</td>
+      <td>C172</td>
+      <td>T</td>
+      <td>N</td>
+      <td>AEROLINEAS LLANERAS ARALL LTDA.</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>0</td>
+      <td>35.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2014</td>
+      <td>2</td>
+      <td>EOH</td>
+      <td>APO</td>
+      <td>PA34</td>
+      <td>T</td>
+      <td>N</td>
+      <td>PACIFICA DE AVIACION S.A.S</td>
+      <td>10</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>20</td>
+      <td>1000.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2010</td>
+      <td>5</td>
+      <td>BOG</td>
+      <td>EYP</td>
+      <td>JS41</td>
+      <td>R</td>
+      <td>N</td>
+      <td>EASYFLY S.A</td>
+      <td>149</td>
+      <td>3407</td>
+      <td>0.0</td>
+      <td>2391</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2012</td>
+      <td>10</td>
+      <td>CLO</td>
+      <td>MDE</td>
+      <td>A320</td>
+      <td>R</td>
+      <td>N</td>
+      <td>AVIANCA</td>
+      <td>58</td>
+      <td>8699</td>
+      <td>486238.0</td>
+      <td>5976</td>
+      <td>1693.0</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>96339</th>
+      <td>2016</td>
+      <td>2</td>
+      <td>BAQ</td>
+      <td>RCH</td>
+      <td>PA31</td>
+      <td>T</td>
+      <td>N</td>
+      <td>CHARTER DEL CARIBE S.A.</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>6</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>96340</th>
+      <td>2016</td>
+      <td>9</td>
+      <td>BAQ</td>
+      <td>APO</td>
+      <td>PA31</td>
+      <td>T</td>
+      <td>N</td>
+      <td>CHARTER DEL CARIBE S.A.</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>5</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>96341</th>
+      <td>2016</td>
+      <td>7</td>
+      <td>UIB</td>
+      <td>NQU</td>
+      <td>PA34</td>
+      <td>T</td>
+      <td>N</td>
+      <td>LOS HALCONES</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>1</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>96342</th>
+      <td>2016</td>
+      <td>9</td>
+      <td>MVP</td>
+      <td>VVC</td>
+      <td>DC3</td>
+      <td>R</td>
+      <td>N</td>
+      <td>AIR COLOMBIA</td>
+      <td>1</td>
+      <td>0</td>
+      <td>3000.0</td>
+      <td>0</td>
+      <td>2000.0</td>
+    </tr>
+    <tr>
+      <th>96343</th>
+      <td>2016</td>
+      <td>10</td>
+      <td>VVC</td>
+      <td>MVP</td>
+      <td>DC3</td>
+      <td>R</td>
+      <td>N</td>
+      <td>AIR COLOMBIA</td>
+      <td>2</td>
+      <td>0</td>
+      <td>6000.0</td>
+      <td>0</td>
+      <td>3800.0</td>
+    </tr>
+  </tbody>
+</table>
+<p>96344 rows × 13 columns</p>
+</div>
+
+
+
+### Cambio de tipos de variables
+
+
+```python
+vuelos.printSchema()
+```
+
+    root
+     |-- ano: integer (nullable = true)
+     |-- mes: integer (nullable = true)
+     |-- origen: string (nullable = true)
+     |-- destino: string (nullable = true)
+     |-- tipoEquipo: string (nullable = true)
+     |-- tipoVuelo: string (nullable = true)
+     |-- tipoTrafico: string (nullable = true)
+     |-- empresa: string (nullable = true)
+     |-- numeroVuelos: integer (nullable = true)
+     |-- numeroSillas: integer (nullable = true)
+     |-- cargaOfrecida: double (nullable = true)
+     |-- numeroPasajeros: integer (nullable = true)
+     |-- cargaAbordo: double (nullable = true)
+    
+
+
+
+```python
+vuelos = vuelos.withColumn("numeroVuelos",vuelos["numeroVuelos"].cast(IntegerType()))
+vuelos = vuelos.withColumn("numeroSillas",vuelos["numeroSillas"].cast(IntegerType()))
+vuelos = vuelos.withColumn("numeroPasajeros",vuelos["numeroPasajeros"].cast(IntegerType()))
+vuelos = vuelos.withColumn("cargaOfrecida",vuelos["cargaOfrecida"].cast(IntegerType()))
+vuelos = vuelos.withColumn("cargaAbordo",vuelos["cargaAbordo"].cast(IntegerType()))
+vuelos = vuelos.withColumn("tipoTrafico",vuelos["tipoTrafico"].cast(StringType()))
+```
+
+
+```python
+dfvuelos = vuelos.toPandas()
+```
+
+    
+
+###  Número de TipoTrafico y distribución
+
+
+```python
+print('Total de tipoTrafico unicos', len(dfvuelos.tipoTrafico.unique()))
+pd.DataFrame(dfvuelos['tipoTrafico'].value_counts()).join(dfvuelos['tipoTrafico'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de tipoTrafico unicos 2
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>tipoTrafico_</th>
+      <th>tipoTrafico</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>N</th>
+      <td>93225</td>
+      <td>0.967626</td>
+    </tr>
+    <tr>
+      <th>I</th>
+      <td>3119</td>
+      <td>0.032374</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de TipoVuelo y distribución
+
+
+```python
+print('Total de tipoVuelo unicos', len(dfvuelos.tipoVuelo.unique()))
+pd.DataFrame(dfvuelos['tipoVuelo'].value_counts()).join(dfvuelos['tipoVuelo'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de tipoVuelo unicos 4
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>tipoVuelo_</th>
+      <th>tipoVuelo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>T</th>
+      <td>58391</td>
+      <td>0.606068</td>
+    </tr>
+    <tr>
+      <th>R</th>
+      <td>35209</td>
+      <td>0.365451</td>
+    </tr>
+    <tr>
+      <th>A</th>
+      <td>1577</td>
+      <td>0.016368</td>
+    </tr>
+    <tr>
+      <th>C</th>
+      <td>1167</td>
+      <td>0.012113</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de origen y distribución
+
+
+```python
+print('Total de origen unicos', len(dfvuelos.origen.unique()))
+pd.DataFrame(dfvuelos['origen'].value_counts()).join(dfvuelos['origen'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de origen unicos 484
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>origen_</th>
+      <th>origen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>BOG</th>
+      <td>21756</td>
+      <td>0.225816</td>
+    </tr>
+    <tr>
+      <th>VVC</th>
+      <td>7338</td>
+      <td>0.076165</td>
+    </tr>
+    <tr>
+      <th>EYP</th>
+      <td>5172</td>
+      <td>0.053683</td>
+    </tr>
+    <tr>
+      <th>CLO</th>
+      <td>5154</td>
+      <td>0.053496</td>
+    </tr>
+    <tr>
+      <th>BAQ</th>
+      <td>3940</td>
+      <td>0.040895</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>TNU</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>9CZ</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>TEB</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>BIZ</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>7IB</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+  </tbody>
+</table>
+<p>484 rows × 2 columns</p>
+</div>
+
+
+
+### Numero Origen segmentado por su tipo de trafico
+
+
+```python
+pd.DataFrame(dfvuelos[['tipoTrafico','origen']].value_counts())[0:60]
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>0</th>
+    </tr>
+    <tr>
+      <th>tipoTrafico</th>
+      <th>origen</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="21" valign="top">N</th>
+      <th>BOG</th>
+      <td>20695</td>
+    </tr>
+    <tr>
+      <th>VVC</th>
+      <td>7334</td>
+    </tr>
+    <tr>
+      <th>EYP</th>
+      <td>5170</td>
+    </tr>
+    <tr>
+      <th>CLO</th>
+      <td>5071</td>
+    </tr>
+    <tr>
+      <th>BAQ</th>
+      <td>3889</td>
+    </tr>
+    <tr>
+      <th>CTG</th>
+      <td>2843</td>
+    </tr>
+    <tr>
+      <th>NVA</th>
+      <td>2655</td>
+    </tr>
+    <tr>
+      <th>MVP</th>
+      <td>2273</td>
+    </tr>
+    <tr>
+      <th>AUC</th>
+      <td>2061</td>
+    </tr>
+    <tr>
+      <th>UIB</th>
+      <td>2026</td>
+    </tr>
+    <tr>
+      <th>CUC</th>
+      <td>1769</td>
+    </tr>
+    <tr>
+      <th>ADZ</th>
+      <td>1759</td>
+    </tr>
+    <tr>
+      <th>GYM</th>
+      <td>1720</td>
+    </tr>
+    <tr>
+      <th>MTR</th>
+      <td>1509</td>
+    </tr>
+    <tr>
+      <th>EJA</th>
+      <td>1478</td>
+    </tr>
+    <tr>
+      <th>SMR</th>
+      <td>1193</td>
+    </tr>
+    <tr>
+      <th>PCR</th>
+      <td>1185</td>
+    </tr>
+    <tr>
+      <th>IBE</th>
+      <td>1151</td>
+    </tr>
+    <tr>
+      <th>VUP</th>
+      <td>1110</td>
+    </tr>
+    <tr>
+      <th>PUU</th>
+      <td>1075</td>
+    </tr>
+    <tr>
+      <th>FLA</th>
+      <td>1063</td>
+    </tr>
+    <tr>
+      <th>I</th>
+      <th>BOG</th>
+      <td>1061</td>
+    </tr>
+    <tr>
+      <th rowspan="38" valign="top">N</th>
+      <th>PSO</th>
+      <td>957</td>
+    </tr>
+    <tr>
+      <th>VGP</th>
+      <td>859</td>
+    </tr>
+    <tr>
+      <th>EOH</th>
+      <td>791</td>
+    </tr>
+    <tr>
+      <th>PPN</th>
+      <td>770</td>
+    </tr>
+    <tr>
+      <th>SVI</th>
+      <td>750</td>
+    </tr>
+    <tr>
+      <th>TCO</th>
+      <td>741</td>
+    </tr>
+    <tr>
+      <th>CZU</th>
+      <td>671</td>
+    </tr>
+    <tr>
+      <th>NQU</th>
+      <td>660</td>
+    </tr>
+    <tr>
+      <th>TME</th>
+      <td>616</td>
+    </tr>
+    <tr>
+      <th>GPI</th>
+      <td>597</td>
+    </tr>
+    <tr>
+      <th>RCH</th>
+      <td>595</td>
+    </tr>
+    <tr>
+      <th>BUN</th>
+      <td>586</td>
+    </tr>
+    <tr>
+      <th>BMG</th>
+      <td>548</td>
+    </tr>
+    <tr>
+      <th>RVE</th>
+      <td>528</td>
+    </tr>
+    <tr>
+      <th>MDE</th>
+      <td>436</td>
+    </tr>
+    <tr>
+      <th>RAV</th>
+      <td>416</td>
+    </tr>
+    <tr>
+      <th>9CU</th>
+      <td>416</td>
+    </tr>
+    <tr>
+      <th>BBA</th>
+      <td>397</td>
+    </tr>
+    <tr>
+      <th>PZA</th>
+      <td>393</td>
+    </tr>
+    <tr>
+      <th>9AZ</th>
+      <td>386</td>
+    </tr>
+    <tr>
+      <th>9AI</th>
+      <td>381</td>
+    </tr>
+    <tr>
+      <th>9AS</th>
+      <td>380</td>
+    </tr>
+    <tr>
+      <th>BGA</th>
+      <td>371</td>
+    </tr>
+    <tr>
+      <th>PTL</th>
+      <td>340</td>
+    </tr>
+    <tr>
+      <th>MQU</th>
+      <td>303</td>
+    </tr>
+    <tr>
+      <th>7NT</th>
+      <td>299</td>
+    </tr>
+    <tr>
+      <th>APO</th>
+      <td>295</td>
+    </tr>
+    <tr>
+      <th>MMP</th>
+      <td>282</td>
+    </tr>
+    <tr>
+      <th>CAQ</th>
+      <td>265</td>
+    </tr>
+    <tr>
+      <th>7NS</th>
+      <td>263</td>
+    </tr>
+    <tr>
+      <th>PVA</th>
+      <td>222</td>
+    </tr>
+    <tr>
+      <th>SJE</th>
+      <td>219</td>
+    </tr>
+    <tr>
+      <th>COG</th>
+      <td>215</td>
+    </tr>
+    <tr>
+      <th>ACR</th>
+      <td>210</td>
+    </tr>
+    <tr>
+      <th>OCV</th>
+      <td>210</td>
+    </tr>
+    <tr>
+      <th>LMC</th>
+      <td>206</td>
+    </tr>
+    <tr>
+      <th>CPL</th>
+      <td>203</td>
+    </tr>
+    <tr>
+      <th>IPI</th>
+      <td>198</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de destino y distribución
+
+
+```python
+print('Total de destino unicos', len(dfvuelos.destino.unique()))
+pd.DataFrame(dfvuelos['destino'].value_counts()).join(dfvuelos['destino'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de destino unicos 481
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>destino_</th>
+      <th>destino</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>BOG</th>
+      <td>21909</td>
+      <td>0.227404</td>
+    </tr>
+    <tr>
+      <th>VVC</th>
+      <td>7130</td>
+      <td>0.074006</td>
+    </tr>
+    <tr>
+      <th>EYP</th>
+      <td>5200</td>
+      <td>0.053973</td>
+    </tr>
+    <tr>
+      <th>CLO</th>
+      <td>5017</td>
+      <td>0.052074</td>
+    </tr>
+    <tr>
+      <th>BAQ</th>
+      <td>3857</td>
+      <td>0.040034</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>FRO</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>PTP</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>MRF</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>HAC</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>7IJ</th>
+      <td>1</td>
+      <td>0.000010</td>
+    </tr>
+  </tbody>
+</table>
+<p>481 rows × 2 columns</p>
+</div>
+
+
+
+### Número destino segmentado por su tipo de tráfico
+
+
+```python
+pd.DataFrame(dfvuelos[['tipoTrafico','destino']].value_counts())[0:60]
+```
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th></th>
+      <th>0</th>
+    </tr>
+    <tr>
+      <th>tipoTrafico</th>
+      <th>destino</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th rowspan="21" valign="top">N</th>
+      <th>BOG</th>
+      <td>20870</td>
+    </tr>
+    <tr>
+      <th>VVC</th>
+      <td>7126</td>
+    </tr>
+    <tr>
+      <th>EYP</th>
+      <td>5200</td>
+    </tr>
+    <tr>
+      <th>CLO</th>
+      <td>4916</td>
+    </tr>
+    <tr>
+      <th>BAQ</th>
+      <td>3808</td>
+    </tr>
+    <tr>
+      <th>CTG</th>
+      <td>2783</td>
+    </tr>
+    <tr>
+      <th>NVA</th>
+      <td>2593</td>
+    </tr>
+    <tr>
+      <th>MVP</th>
+      <td>2147</td>
+    </tr>
+    <tr>
+      <th>UIB</th>
+      <td>2103</td>
+    </tr>
+    <tr>
+      <th>AUC</th>
+      <td>2047</td>
+    </tr>
+    <tr>
+      <th>CUC</th>
+      <td>1785</td>
+    </tr>
+    <tr>
+      <th>ADZ</th>
+      <td>1763</td>
+    </tr>
+    <tr>
+      <th>GYM</th>
+      <td>1697</td>
+    </tr>
+    <tr>
+      <th>MTR</th>
+      <td>1511</td>
+    </tr>
+    <tr>
+      <th>EJA</th>
+      <td>1434</td>
+    </tr>
+    <tr>
+      <th>SMR</th>
+      <td>1169</td>
+    </tr>
+    <tr>
+      <th>PCR</th>
+      <td>1128</td>
+    </tr>
+    <tr>
+      <th>IBE</th>
+      <td>1127</td>
+    </tr>
+    <tr>
+      <th>VUP</th>
+      <td>1113</td>
+    </tr>
+    <tr>
+      <th>FLA</th>
+      <td>1106</td>
+    </tr>
+    <tr>
+      <th>PUU</th>
+      <td>1068</td>
+    </tr>
+    <tr>
+      <th>I</th>
+      <th>BOG</th>
+      <td>1039</td>
+    </tr>
+    <tr>
+      <th rowspan="31" valign="top">N</th>
+      <th>PSO</th>
+      <td>977</td>
+    </tr>
+    <tr>
+      <th>VGP</th>
+      <td>847</td>
+    </tr>
+    <tr>
+      <th>PPN</th>
+      <td>792</td>
+    </tr>
+    <tr>
+      <th>EOH</th>
+      <td>773</td>
+    </tr>
+    <tr>
+      <th>SVI</th>
+      <td>756</td>
+    </tr>
+    <tr>
+      <th>TCO</th>
+      <td>755</td>
+    </tr>
+    <tr>
+      <th>CZU</th>
+      <td>713</td>
+    </tr>
+    <tr>
+      <th>NQU</th>
+      <td>652</td>
+    </tr>
+    <tr>
+      <th>TME</th>
+      <td>636</td>
+    </tr>
+    <tr>
+      <th>BMG</th>
+      <td>614</td>
+    </tr>
+    <tr>
+      <th>RCH</th>
+      <td>608</td>
+    </tr>
+    <tr>
+      <th>BUN</th>
+      <td>592</td>
+    </tr>
+    <tr>
+      <th>GPI</th>
+      <td>562</td>
+    </tr>
+    <tr>
+      <th>RVE</th>
+      <td>501</td>
+    </tr>
+    <tr>
+      <th>RAV</th>
+      <td>444</td>
+    </tr>
+    <tr>
+      <th>MDE</th>
+      <td>444</td>
+    </tr>
+    <tr>
+      <th>9CU</th>
+      <td>431</td>
+    </tr>
+    <tr>
+      <th>9AZ</th>
+      <td>430</td>
+    </tr>
+    <tr>
+      <th>PZA</th>
+      <td>409</td>
+    </tr>
+    <tr>
+      <th>BGA</th>
+      <td>404</td>
+    </tr>
+    <tr>
+      <th>9AI</th>
+      <td>394</td>
+    </tr>
+    <tr>
+      <th>9AS</th>
+      <td>378</td>
+    </tr>
+    <tr>
+      <th>BBA</th>
+      <td>375</td>
+    </tr>
+    <tr>
+      <th>PTL</th>
+      <td>355</td>
+    </tr>
+    <tr>
+      <th>MQU</th>
+      <td>321</td>
+    </tr>
+    <tr>
+      <th>APO</th>
+      <td>314</td>
+    </tr>
+    <tr>
+      <th>7NT</th>
+      <td>310</td>
+    </tr>
+    <tr>
+      <th>CAQ</th>
+      <td>283</td>
+    </tr>
+    <tr>
+      <th>MMP</th>
+      <td>266</td>
+    </tr>
+    <tr>
+      <th>SJE</th>
+      <td>259</td>
+    </tr>
+    <tr>
+      <th>7NS</th>
+      <td>248</td>
+    </tr>
+    <tr>
+      <th rowspan="2" valign="top">I</th>
+      <th>MDE</th>
+      <td>245</td>
+    </tr>
+    <tr>
+      <th>MIA</th>
+      <td>244</td>
+    </tr>
+    <tr>
+      <th rowspan="5" valign="top">N</th>
+      <th>OCV</th>
+      <td>237</td>
+    </tr>
+    <tr>
+      <th>ACR</th>
+      <td>234</td>
+    </tr>
+    <tr>
+      <th>PVA</th>
+      <td>229</td>
+    </tr>
+    <tr>
+      <th>IPI</th>
+      <td>206</td>
+    </tr>
+    <tr>
+      <th>COG</th>
+      <td>206</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+```python
+
+```
