@@ -1,6 +1,6 @@
 ## Fuentes de información
 
-### Accidentalidad e Incidentes graves
+### Accidentalidad e Incidentes Graves
 Esta fuente de datos contiene información del número de accidentes por fecha, tipo de equipo y el lugar donde ocurrieron los hechos. Esta información resultaría de interés para los directivos de Infraestructura Visible; ya que con a partir de ellos, se podría realizar una análisis por tipo de equipos, desplegando los de mayor accidentalidad e incidentalidad (grave) durante el periodo comprendido del 2010 al 2016. También sería posible hacer este mismo análisis pero observando cuáles son aquellos departamento en los que se originan este tipo de situaciones; y a partir de ella diseñar estrategias que le permitan a Infraestructura Visible prevenir o minimizar este tipo de situaciones. En términos de estructura, esta nueva fuente de datos generaría nuevas filas (más registros con nueva información) y columnas (tipo de evento: accidente o incidente) 
 
 ### Servicios Especiales
