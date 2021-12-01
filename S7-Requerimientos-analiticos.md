@@ -1,1 +1,1 @@
-De acuerdo con la información proporcionada por Infraestructura Visible 
+De acuerdo con la información proporcionada por Infraestructura Visible en donde encontramos que existe más información como más años, el tipo de tráfico como internacional 
