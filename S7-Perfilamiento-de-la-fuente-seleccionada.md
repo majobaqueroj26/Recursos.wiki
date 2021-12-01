@@ -14,20 +14,6 @@ from pyspark import SparkContext, SparkConf, SQLContext
 from pyspark.sql.types import FloatType, IntegerType, DateType, StringType, DoubleType,BinaryType
 from pyspark.sql.functions import udf, isnan, when, count, col, coalesce, lit, avg, mean, concat, concat_ws
 ```
-
-
-```python
-!pip install pandas
-```
-
-    Requirement already satisfied: pandas in /Users/majo/opt/anaconda3/envs/Modelo_ETL/lib/python3.8/site-packages (1.3.4)
-    Requirement already satisfied: python-dateutil>=2.7.3 in /Users/majo/opt/anaconda3/envs/Modelo_ETL/lib/python3.8/site-packages (from pandas) (2.8.2)
-    Requirement already satisfied: numpy>=1.17.3 in /Users/majo/opt/anaconda3/envs/Modelo_ETL/lib/python3.8/site-packages (from pandas) (1.21.4)
-    Requirement already satisfied: pytz>=2017.3 in /Users/majo/opt/anaconda3/envs/Modelo_ETL/lib/python3.8/site-packages (from pandas) (2021.3)
-    Requirement already satisfied: six>=1.5 in /Users/majo/opt/anaconda3/envs/Modelo_ETL/lib/python3.8/site-packages (from python-dateutil>=2.7.3->pandas) (1.16.0)
-
-
-
 ```python
 spark_context = SparkContext()
 sql_context = SQLContext(spark_context)
@@ -81,20 +67,6 @@ accidentes.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
