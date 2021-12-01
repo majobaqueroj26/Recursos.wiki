@@ -33,4 +33,4 @@
 * [Modelo multidimensional propuesto](S5-Presentación-a-una-junta-directiva-mostrando-la-utilidad-del-análisis-OLAP-construido)
 * [Proceso ETL porpuesto]
 * [Dimensiones y tablas de hehcos creadas]
-* [Analisis]
+* [Analisis](S7-Analisis)
