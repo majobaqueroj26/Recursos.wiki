@@ -6,4 +6,4 @@ Este proceso incluyó actualizar para el modelo una nueva tabla de hechos **“H
 
 Las nuevas asociaciones para la tabla de hechos **“HechoAccidentes”** consiste en relacionar el atributo  **“idEquipo”** con su homónimo en la dimensión **“Equipo”**. 
 
-![Modelo Dimensional](https://github.com/majobaqueroj26/Recursos/blob/main/Diagrama_Dimensional.png "Diagrama Modelo Dimensional")
+![Modelo Dimensional](https://github.com/majobaqueroj26/Recursos/blob/main/ModeloDimensionalFuenteNueva.png "Diagrama Modelo Dimensional")
