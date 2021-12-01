@@ -21,7 +21,16 @@
 * [Adaptación del tablero de control](S4-Adaptaci%C3%B3n-del-tablero-de-control-creado-previamente-para-que-tome-los-datos-de-la-base-de-datos-creada-y-poblada)
 ----------
 ### Semana 5
-#### Mi primer analisis OLAP
+#### Mi primer análisis OLAP
 * [Resultado de la construcción del análisis OLAP](S5-Resultado-de-la-construcción-del-análisis-OLAP)
 * [Resultado de la creación del cubo OLAP](S5-Resultado-de-la-creación-del-cubo-OLAP)
 * [Presentación a una junta directiva mostrando la utilidad del análisis OLAP construido](S5-Presentación-a-una-junta-directiva-mostrando-la-utilidad-del-análisis-OLAP-construido)
+----------
+### Semana 7
+#### Integración de fuentes de datos y propuesta de nuevos análisis 
+* [Nuevas fuentes de datos](S5-Resultado-de-la-construcción-del-análisis-OLAP)
+* [Perfilamiento de la nueva fuente de datos](S5-Resultado-de-la-creación-del-cubo-OLAP)
+* [Modelo multidimensional propuesto](S5-Presentación-a-una-junta-directiva-mostrando-la-utilidad-del-análisis-OLAP-construido)
+* [Proceso ETL porpuesto]
+* [Dimensiones y tablas de hehcos creadas]
+* [Analisis]
