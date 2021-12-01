@@ -38,4 +38,4 @@
 #### Detalle de los requerimientos analíticos seleccionados 
 * [Requerimientos analiticos](S7-Requerimientos-analiticos)
 * [Mockups](S7-Mockups)
-* [Avance de implementacion](S7-Diagrama-multidimensional-propuesto)
+* [Avance de implementación](S7-Avance-de-implementación)
