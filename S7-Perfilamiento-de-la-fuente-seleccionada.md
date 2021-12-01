@@ -1845,7 +1845,7 @@ pd.DataFrame(dfaccidentes['municipio'].value_counts()).join(dfaccidentes['munici
 
 
 
-## Número de categoria y distribución
+### Número de categoria y distribución
 
 
 
