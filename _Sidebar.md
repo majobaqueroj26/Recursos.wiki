@@ -42,7 +42,7 @@
 ----------
 ### Semana 8
 #### Terminación del proyecto, exposición y premiación del proyecto final
-* [Diagrama definitivo de los modelos multidimensionales utilizados en el proyecto]()
+* [Diagrama definitivo de los modelos multidimensionales utilizados en el proyecto](S8-Diagrama-definitivo-de-los-modelos-multidimensionales-utilizados-en-el-proyecto)
 * [Análisis propuestos]()
 * [Diagrama de la arquitectura de datos propuesta](S8-Diagrama-de-arquitectura-de-componentes-del-proyecto)
 * [Video para la junta directiva]()
