@@ -46,4 +46,4 @@
 * [Análisis propuestos]()
 * [Diagrama de la arquitectura de datos propuesta](S8-Diagrama-de-arquitectura-de-componentes-del-proyecto)
 * [Video para la junta directiva]()
-* [Evidencia de la evaluación de esta entrega a otro grupo en el padlet respectivo]()
+* [Evidencia de la evaluación de esta entrega a otro grupo en el padlet respectivo](S8-Evidencia-de-la-evaluación-de-esta-entrega-a-otro-grupo-en-el-padlet-respectivo)
