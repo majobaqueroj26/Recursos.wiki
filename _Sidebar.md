@@ -39,3 +39,11 @@
 * [Requerimientos analiticos](S7-Requerimientos-analiticos)
 * [Mockups](S7-Mockups)
 * [Avance de implementación](S7-Avance-de-implementación)
+----------
+### Semana 8
+#### Terminación del proyecto, exposición y premiación del proyecto final
+* [Diagrama definitivo de los modelos multidimensionales utilizados en el proyecto]()
+* [Análisis propuestos]()
+* [Diagrama de la arquitectura de datos propuesta]()
+* [Video para la junta directiva]()
+* [Evidencia de la evaluación de esta entrega a otro grupo en el padlet respectivo]()
