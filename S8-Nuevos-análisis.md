@@ -7686,7 +7686,7 @@ Una vez implementado el modelo se procedió a realizar el tablero de control par
 ![Grafica1](https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.19.37%20PM.jpeg "Grafica1")
 
 
-![Grafica2](https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.19.37%20PM.jpeg "Grafica2")
+![Grafica2](https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.19.51%20PM.jpeg "Grafica2")
 
 
 Finalmente en cumplimiento de los compromisos con infraestructura Visible se formuló el siguiente tablero de control, presentado a la junta directiva a través de un video disponible en el siguiente Link: https://youtu.be/Vxq27RqgS-c
