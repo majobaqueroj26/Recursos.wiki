@@ -1,5 +1,6 @@
 A continuacion se presenta el proceso ETL realizado:
 
+# Proceso ETL final 
 ```python
 import warnings
 warnings.filterwarnings('ignore')
@@ -37,9 +38,9 @@ spark.sparkContext.setLogLevel("WARN")
     21/12/04 15:45:09 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
 
 
-# Perfilamiento y Transformación de los Datos
-# Aeropuertos
- Realizaremos un análisis exploratorio del conjunto de datos del archivo vuelos y obtendremos algunas observaciones.
+## Perfilamiento y transformación de los datos
+### Aeropuertos
+Realizaremos un análisis exploratorio del conjunto de datos del archivo vuelos y obtendremos algunas observaciones.
 
 
 ```python
@@ -88,20 +89,7 @@ aeropuertos.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -401,7 +389,7 @@ aeropuertos.toPandas()
 
 
 
-## Forma de los datos
+### Forma de los datos
 
 
 ```python
@@ -411,7 +399,7 @@ print(f'row_number: {aeropuertos.count()} ,', f'columns_number: {len(aeropuertos
     row_number: 1461 , columns_number: 23
 
 
-# Análisis de la fuente de datos
+### Análisis de la fuente de datos
 
 ### Análisis valores NaN
 Verificar los valores perdidos NAN en cada columna del dataframe.
@@ -463,7 +451,7 @@ aeropuertos.toPandas().isnull().sum()
 
 ### Selección de datos
 
-A partir de los objetivos del analisis y el modelo propuesto, se selecciona las variables o columnas a tener en cuenta.
+A partir de los objetivos del análisis y el modelo propuesto, se selecciona las variables o columnas a tener en cuenta.
 
 
 ```python
@@ -504,7 +492,7 @@ dfaeropuertos.info()
     memory usage: 165.6+ KB
 
 
-### Revisión valores Dupliados y eliminación
+### Revisión valores duplicados y eliminación
 
 
 
@@ -520,7 +508,7 @@ dfaeropuertos.duplicated().sum()
 
 
 
-## Número de ano_flag y distribución
+### Número de ano_flag y distribución
 
 
 ```python
@@ -534,20 +522,7 @@ pd.DataFrame(dfaeropuertos['ano_flag'].value_counts()).join(dfaeropuertos['ano_f
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -588,7 +563,7 @@ pd.DataFrame(dfaeropuertos['ano_flag'].value_counts()).join(dfaeropuertos['ano_f
 
 
 
-## Número de sigla y distribución
+### Número de sigla y distribución
 
 
 ```python
@@ -602,20 +577,6 @@ pd.DataFrame(dfaeropuertos['sigla'].value_counts()).join(dfaeropuertos['sigla'].
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -695,20 +656,7 @@ dfaeropuertos[dfaeropuertos['sigla']=='BAQ']
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -809,7 +757,7 @@ dfaeropuertos[dfaeropuertos['sigla']=='BAQ']
 
 
 
-## Número de Nombre de aeropuerto y distribución
+### Número de nombre de aeropuerto y distribución
 
 
 ```python
@@ -823,20 +771,7 @@ pd.DataFrame(dfaeropuertos['nombreAeropuerto'].value_counts()).join(dfaeropuerto
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -908,7 +843,7 @@ pd.DataFrame(dfaeropuertos['nombreAeropuerto'].value_counts()).join(dfaeropuerto
 
 
 
-## Número de Nombre de pbmo y distribución
+### Número de Nombre de pbmo y distribución
 
 
 ```python
@@ -922,20 +857,7 @@ pd.DataFrame(dfaeropuertos['pbmo'].value_counts()).join(dfaeropuertos['pbmo'].va
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1146,7 +1068,7 @@ pd.DataFrame(dfaeropuertos['pbmo'].value_counts()).join(dfaeropuertos['pbmo'].va
 
 
 
-## Número de Nombre de propietario y distribución
+### Número de nombre de propietario y distribución
 
 
 ```python
@@ -1160,20 +1082,7 @@ pd.DataFrame(dfaeropuertos['propietario'].value_counts()).join(dfaeropuertos['pr
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1245,9 +1154,9 @@ pd.DataFrame(dfaeropuertos['propietario'].value_counts()).join(dfaeropuertos['pr
 
 
 
-### Remplazo y verificación Valores Nulos
+### Reemplazo y verificación valores nulos
 
-Teniendo en cuenta el mismo analisis anterior y la distribución de los datos se procede a remplazar los valores nulos de la siguiente manera mostrada
+Teniendo en cuenta el mismo análisis anterior y la distribución de los datos se procede a remplazar los valores nulos de la siguiente manera mostrada
 
 
 ```python
@@ -1287,20 +1196,7 @@ dfaeropuertos
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1528,9 +1424,9 @@ dfaeropuertos
 
 
 
-# Perfilamiento y Transformación de los Datos
-# Vuelos
- Realizaremos un análisis exploratorio del conjunto de datos del archivo vuelos y obtendremos algunas observaciones.
+## Perfilamiento y transformación de los datos
+### Vuelos
+Realizaremos un análisis exploratorio del conjunto de datos del archivo vuelos y obtendremos algunas observaciones.
 
 
 ```python
@@ -1573,20 +1469,7 @@ vuelos.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -1790,7 +1673,7 @@ vuelos.toPandas()
 
 
 
-## Forma de los datos
+### Forma de los datos
 
 
 ```python
@@ -1800,7 +1683,7 @@ print(f'row_number: {vuelos.count()} ,', f'columns_number: {len(vuelos.columns)}
     row_number: 96346 , columns_number: 13
 
 
-# Análisis de la fuente de datos
+### Análisis de la fuente de datos
 
 ### Análisis valores NaN
 Verificar los valores perdidos NAN en cada columna del dataframe.
@@ -1835,7 +1718,7 @@ vuelos.toPandas().isnull().sum()
 
 
 
-### Remover y verficar los valores nulos
+### Remover y verificar los valores nulos
 
 
 ```python
@@ -1863,7 +1746,7 @@ vuelos.toPandas().isnull().sum()
 
 
 
-### Verificar y Remover valores o filas duplicadas
+### Verificar y remover valores o filas duplicadas
 
 
 ```python
@@ -1907,20 +1790,7 @@ vuelos.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2165,7 +2035,7 @@ dfvuelos = vuelos.toPandas()
 
     
 
-## Número de TipoTrafico y distribución
+### Número de TipoTrafico y distribución
 
 
 ```python
@@ -2179,20 +2049,7 @@ pd.DataFrame(dfvuelos['tipoTrafico'].value_counts()).join(dfvuelos['tipoTrafico'
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2218,7 +2075,7 @@ pd.DataFrame(dfvuelos['tipoTrafico'].value_counts()).join(dfvuelos['tipoTrafico'
 
 
 
-## Número de TipoVuelo y distribución
+### Número de TipoVuelo y distribución
 
 
 ```python
@@ -2232,20 +2089,7 @@ pd.DataFrame(dfvuelos['tipoVuelo'].value_counts()).join(dfvuelos['tipoVuelo'].va
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2281,7 +2125,7 @@ pd.DataFrame(dfvuelos['tipoVuelo'].value_counts()).join(dfvuelos['tipoVuelo'].va
 
 
 
-## Número de Origen y distribución
+### Número de origen y distribución
 
 
 ```python
@@ -2295,20 +2139,7 @@ pd.DataFrame(dfvuelos['origen'].value_counts()).join(dfvuelos['origen'].value_co
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2380,7 +2211,7 @@ pd.DataFrame(dfvuelos['origen'].value_counts()).join(dfvuelos['origen'].value_co
 
 
 
-## Numero Origen segmentado por su tipo de trafico
+### Numero origen segmentado por su tipo de tráfico
 
 
 ```python
@@ -2390,20 +2221,7 @@ pd.DataFrame(dfvuelos[['tipoTrafico','origen']].value_counts())[0:60]
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2667,7 +2485,7 @@ pd.DataFrame(dfvuelos[['tipoTrafico','origen']].value_counts())[0:60]
 
 
 
-## Número de Destino y distribución
+### Número de destino y distribución
 
 
 ```python
@@ -2681,20 +2499,7 @@ pd.DataFrame(dfvuelos['destino'].value_counts()).join(dfvuelos['destino'].value_
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -2766,7 +2571,7 @@ pd.DataFrame(dfvuelos['destino'].value_counts()).join(dfvuelos['destino'].value_
 
 
 
-## Numero Destino segmentado por su tipo de trafico
+### Numero destino segmentado por su tipo de tráfico
 
 
 ```python
@@ -2776,20 +2581,7 @@ pd.DataFrame(dfvuelos[['tipoTrafico','destino']].value_counts())[0:60]
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -3056,23 +2848,12 @@ pd.DataFrame(dfvuelos[['tipoTrafico','destino']].value_counts())[0:60]
 
 
 
-# Restructuración del Modelo-Diagrama Multidimensional con integración de fuente Accidentes
-
-De manera paralela se adelantaba la definición gráfica del modelo en la aplicación GenMyModel, con el objetivo de actualizar la estructura de tablas dimensión y de hechos contenida en la iteración anterior.
-
-Este proceso incluyó actualizar para el modelo una nueva tabla de hechos **“HechoAccidentes”** con todos los atributos útiles anteriormente perfilados y analizados.
-
-Las nuevas asociaciones para la tabla de hechos **“HechoAccidentes”** consiste en relacionar el atributo  **“idEquipo”** con su homónimo en la dimensión **“Equipo”**. 
-
-
-<img src="modelofinal.png">
-
-# Proceso ETL
-## Creación Tabla Registro Aeropuertos
+## Proceso ETL
+### Creación tabla registro Aeropuertos
 
 
 ```python
-# Cambio de pandas a pyspark
+### Cambio de pandas a pyspark
 aeropuertos = spark.createDataFrame(dfaeropuertos)
 ```
 
@@ -3140,20 +2921,7 @@ aeropuertos.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -3415,20 +3183,7 @@ dfaeropuertos
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -3668,9 +3423,9 @@ dfaeropuertos
 
 
 
-## Observaciones
+### Observaciones
 
-En un analisis continuo que se realizo a cada sigla de la tabla registro aeropuertos, se encontro que en la sigla CUC correspondiente al aeropuerto de CUCUTA habia registros de dos diferentes pistas o tipo de aeropuertos con caracteristicas siferentes pero correspondientes a la misma sigla. Teniendo en cuenta que para su relación y saber que tipo de vuelo aterrizo en esas diferentes pistas, se deberia tener una relación directa entre la tabla de hechos vuelo y la dimensión aeropuerto, pero no se encontro esta especifica relación ya que el tipo de la dimensión aeropuerto es diferente al tipo_vuelo relacionado en la tabla de hechos. Para este analisis y comparación se necesitaria mas conocimientos en esta area o a hablar con algun experto.
+En un análisis continuo que se realizó a cada sigla de la tabla registro aeropuertos, se encontró que en la sigla CUC correspondiente al aeropuerto de CÚCUTA había registros de dos diferentes pistas o tipo de aeropuertos con características diferentes pero correspondientes a la misma sigla. Teniendo en cuenta que para su relación y saber que tipo de vuelo aterrizó en esas diferentes pistas, se debería tener una relación directa entre la tabla de hechos vuelo y la dimensión aeropuerto, pero no se encontró esta específica relación ya que el tipo de la dimensión aeropuerto es diferente al tipo_vuelo relacionado en la tabla de hechos. Para este análisis y comparación se necesitaría más conocimientos en esta área o a hablar con algún experto.
 
 Es por esto que los registros relacionados al aeropuerto **CAMILO DAZA No.2** fueron eliminados del dataset.
 
@@ -3687,7 +3442,7 @@ for i , r in dfaeropuertos.iterrows():
         siglasrepetidas.append(sigla)
 ```
 
-### Eliminación Registros
+### Eliminación registros
 
 
 ```python
@@ -3699,20 +3454,7 @@ dfaeropuertos[dfaeropuertos['sigla']== 'CUC']
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -3837,18 +3579,18 @@ dfaeropuertos[dfaeropuertos['sigla']== 'CUC']
 
 
 
-### Exportación de datos .CSV para Cargarlos a SQL SERVER
+### Exportación de datos .CSV para cargarlos a SQL SERVER
 
 
 ```python
 dfaeropuertos.to_csv('RegistroAeropuertos.csv', sep=',', index=False)
 ```
 
-## Creación Tabla Registro Vuelos
+### Creación Tabla Registro Vuelos
 
 
 ```python
-# Cambio de pandas a pyspark
+### Cambio de pandas a pyspark
 vuelos = spark.createDataFrame(dfvuelos)
 ```
 
@@ -3900,20 +3642,7 @@ registrovuelos.toPandas()
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -4117,8 +3846,8 @@ registrovuelos.toPandas()
 
 
 
-### Creación de Dimensiones y llaves
-A partir del dataframe de registros vuelos se derivo las dimensiones de tipo de equipo, tipo de vuelo, tipo de trafico y empresa. con la finalidad de relacionar las características con las medidas de las tablas de hecho.
+### Creación de dimensiones y llaves
+A partir del dataframe de registros vuelos se derivó las dimensiones de tipo de equipo, tipo de vuelo, tipo de tráfico y empresa. con la finalidad de relacionar las características con las medidas de las tablas de hecho.
 
 
 ```python
@@ -4143,20 +3872,7 @@ Empresa
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -4228,7 +3944,7 @@ Empresa
 
 
 
-### Exportación de datos .CSV para Cargarlos a SQL SERVER
+### Exportación de datos .CSV para cargarlos a SQL SERVER
 
 
 ```python
@@ -4251,20 +3967,7 @@ Equipo
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -4336,7 +4039,7 @@ Equipo
 
 
 
-### Exportación de datos .CSV para Cargarlos a SQL SERVER
+### Exportación de datos .CSV para cargarlos a SQL SERVER
 
 
 ```python
@@ -4359,20 +4062,7 @@ tipoVuelo
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -4415,7 +4105,7 @@ tipoVuelo
 tipoVuelo.to_csv('TipoVuelo.csv', sep=',', index=False)
 ```
 
-### Tabla Trafico
+### Tabla Tráfico
 
 
 ```python
@@ -4431,20 +4121,7 @@ tipoTrafico
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -4470,14 +4147,14 @@ tipoTrafico
 
 
 
-### Exportación de datos .CSV para Cargarlos a SQL SERVER
+### Exportación de datos .CSV para cargarlos a SQL SERVER
 
 
 ```python
 tipoTrafico.to_csv('TipoTrafico.csv', sep=',', index=False)
 ```
 
-### Creación de relaciones de llaves Foraneas para la Tabla de hechos Registro de vuelos
+### Creación de relaciones de llaves foráneas para la Tabla de hechos registro de vuelos
 
 **idEmpresa**
 
@@ -4603,8 +4280,8 @@ for index, row in dfvuelos.iterrows():
                 dfvuelos['idDestino'][index] = idfinal2
 ```
 
-## Observaciones
-Se encontro una particularidad la cual fue que muchos de los vuelos ya sea de origen/destino los aeropuertos en donde se realizaba la operación no aparecen en la tabla o dimensión **REGISTROAEROPUERTO**. Para este caso se coloco una etiqueta  de **99999**, la cual hara referencia a los vuelos que no podemos relacionar con su aeropuerto.
+### Observaciones
+Se encontró una particularidad la cual fue que muchos de los vuelos ya sea de origen/destino los aeropuertos en donde se realizaba la operación no aparecen en la tabla o dimensión **REGISTROAEROPUERTO**. Para este caso se coloco una etiqueta  de **99999**, la cual hará referencia a los vuelos que no podemos relacionar con su aeropuerto.
 
 
 ```python
@@ -4614,20 +4291,7 @@ dfvuelos
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -4826,7 +4490,7 @@ origen = dfvuelos[dfvuelos['idOrigen'].isnull()==True]
 
 ```
 
-### Cantidad de Registros sin relacionar
+### Cantidad de registros sin relacionar
 
 
 ```python
@@ -4859,7 +4523,7 @@ dfvuelos.isnull().sum()
 
 
 
-### Remplazo de valores por etiqueta 99999
+### Reemplazo de valores por etiqueta 99999
 
 
 ```python
@@ -4903,20 +4567,7 @@ dfvuelos
 
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
