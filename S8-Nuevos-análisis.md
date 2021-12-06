@@ -4763,4 +4763,2917 @@ dfvuelos
 ```python
 dfvuelos.to_csv('HechoRegistroVuelos.csv', sep=',', index=False)
 ```
+-----------
+
+## Integración de tabla Accidentes
+```python
+import warnings
+warnings.filterwarnings('ignore')
+warnings.simplefilter('ignore')
+import pandas as pd
+
+from pyspark.sql.functions import year, month, dayofmonth
+from pyspark.sql import Window
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import *
+from pyspark.sql import functions
+from pyspark.sql.types import StructType
+from pyspark import SparkContext, SparkConf, SQLContext
+from pyspark.sql.types import FloatType, IntegerType, DateType, StringType, DoubleType,BinaryType
+from pyspark.sql.functions import udf, isnan, when, count, col, coalesce, lit, avg, mean, concat, concat_ws
+```
+
+
+```python
+spark_context = SparkContext()
+sql_context = SQLContext(spark_context)
+spark = sql_context.sparkSession
+spark.sparkContext.setLogLevel("WARN")
+```
+
+    21/11/30 20:18:49 WARN Utils: Your hostname, Tefys-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 192.168.1.11 instead (on interface en0)
+    21/11/30 20:18:49 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+    WARNING: An illegal reflective access operation has occurred
+    WARNING: Illegal reflective access by org.apache.spark.unsafe.Platform (file:/Users/tefy/opt/miniconda3/envs/modelos_esta/lib/python3.8/site-packages/pyspark/jars/spark-unsafe_2.12-3.2.0.jar) to constructor java.nio.DirectByteBuffer(long,int)
+    WARNING: Please consider reporting this to the maintainers of org.apache.spark.unsafe.Platform
+    WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
+    WARNING: All illegal access operations will be denied in a future release
+    Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
+    Setting default log level to "WARN".
+    To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+    21/11/30 20:18:52 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+
+### Perfilamiento y transformación de los datos
+### Accidentes
+Realizaremos un análisis exploratorio del conjunto de datos del archivo accidentes y obtendremos algunas observaciones.
+
+
+```python
+accidentes = spark.read.load("Accidentes_Aereos.csv", format = "csv", sep = ";", inferSchema = "true", header = "true", encoding= 'UTF-8')
+```
+
+### Tipos de las variables del dataframe
+
+
+```python
+accidentes.printSchema()
+```
+
+    root
+     |-- Ano: integer (nullable = true)
+     |-- Fecha: string (nullable = true)
+     |-- Matricula: string (nullable = true)
+     |-- Designador: string (nullable = true)
+     |-- Departamento: string (nullable = true)
+     |-- Municipio: string (nullable = true)
+     |-- Referencia: string (nullable = true)
+     |-- InformeFinal: string (nullable = true)
+     |-- Categoria: string (nullable = true)
+    
+
+
+
+```python
+accidentes.toPandas()
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Ano</th>
+      <th>Fecha</th>
+      <th>Matricula</th>
+      <th>Designador</th>
+      <th>Departamento</th>
+      <th>Municipio</th>
+      <th>Referencia</th>
+      <th>InformeFinal</th>
+      <th>Categoria</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2010</td>
+      <td>4-sept</td>
+      <td>_HK1740</td>
+      <td>C188</td>
+      <td>Magdalena</td>
+      <td>Cienaga</td>
+      <td>Finca San Antonio</td>
+      <td>HK 1740</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2010</td>
+      <td>5-abr</td>
+      <td>_HK4488</td>
+      <td>_F100</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado</td>
+      <td>HK 4488</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2010</td>
+      <td>6-mar</td>
+      <td>_HK4546</td>
+      <td>_PA28</td>
+      <td>_Norte De Santander</td>
+      <td>Tibu</td>
+      <td>Ad. Tibu</td>
+      <td>HK 4546</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2010</td>
+      <td>jul-26</td>
+      <td>HK1911</td>
+      <td>C185</td>
+      <td>_Meta</td>
+      <td>Vista Hermosa</td>
+      <td>Ad. Vista Hermosa</td>
+      <td>HK 1911</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2010</td>
+      <td>dic-23</td>
+      <td>_HK2626</td>
+      <td>_PA28</td>
+      <td>Caldas</td>
+      <td>Manizales</td>
+      <td>Ad. La Nubia</td>
+      <td>HK 2626G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>196</th>
+      <td>2016</td>
+      <td>nov-29</td>
+      <td>CP2933</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>None</td>
+      <td>COL-16-37-GIA</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>197</th>
+      <td>2016</td>
+      <td>nov-29</td>
+      <td>CP2933</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>None</td>
+      <td>COL-16-37-GIA</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>198</th>
+      <td>2016</td>
+      <td>nov-29</td>
+      <td>CP2933</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>None</td>
+      <td>None</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>199</th>
+      <td>2016</td>
+      <td>nov-30</td>
+      <td>HK4672</td>
+      <td>PA34</td>
+      <td>Meta</td>
+      <td>Villavicencio</td>
+      <td>None</td>
+      <td>COL-16-39-GIA</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>200</th>
+      <td>2016</td>
+      <td>dic-20</td>
+      <td>HK4544</td>
+      <td>B722</td>
+      <td>Vichada</td>
+      <td>Puerto Carreño</td>
+      <td>None</td>
+      <td>COL-16-40-GIA</td>
+      <td>Accidente</td>
+    </tr>
+  </tbody>
+</table>
+<p>201 rows × 9 columns</p>
+</div>
+
+
+
+### Selección y organización de datos
+
+A partir de los objetivos del análisis y el modelo propuesto, se selecciona las variables o columnas a tener en cuenta.
+
+
+```python
+accidentes = accidentes.selectExpr('Ano as idFecha', 'Matricula as matricula', 'Designador as TipoEquipo', 'Departamento as departamento',
+                                    'Municipio as municipio', 'Referencia as referencias', 'InformeFinal as informeFinal', 'Categoria as categoria')
+```
+
+
+```python
+accidentes.toPandas()
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>matricula</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>referencias</th>
+      <th>informeFinal</th>
+      <th>categoria</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2010</td>
+      <td>_HK1740</td>
+      <td>C188</td>
+      <td>Magdalena</td>
+      <td>Cienaga</td>
+      <td>Finca San Antonio</td>
+      <td>HK 1740</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2010</td>
+      <td>_HK4488</td>
+      <td>_F100</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado</td>
+      <td>HK 4488</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2010</td>
+      <td>_HK4546</td>
+      <td>_PA28</td>
+      <td>_Norte De Santander</td>
+      <td>Tibu</td>
+      <td>Ad. Tibu</td>
+      <td>HK 4546</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2010</td>
+      <td>HK1911</td>
+      <td>C185</td>
+      <td>_Meta</td>
+      <td>Vista Hermosa</td>
+      <td>Ad. Vista Hermosa</td>
+      <td>HK 1911</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2010</td>
+      <td>_HK2626</td>
+      <td>_PA28</td>
+      <td>Caldas</td>
+      <td>Manizales</td>
+      <td>Ad. La Nubia</td>
+      <td>HK 2626G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>196</th>
+      <td>2016</td>
+      <td>CP2933</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>None</td>
+      <td>COL-16-37-GIA</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>197</th>
+      <td>2016</td>
+      <td>CP2933</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>None</td>
+      <td>COL-16-37-GIA</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>198</th>
+      <td>2016</td>
+      <td>CP2933</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>None</td>
+      <td>None</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>199</th>
+      <td>2016</td>
+      <td>HK4672</td>
+      <td>PA34</td>
+      <td>Meta</td>
+      <td>Villavicencio</td>
+      <td>None</td>
+      <td>COL-16-39-GIA</td>
+      <td>Accidente</td>
+    </tr>
+    <tr>
+      <th>200</th>
+      <td>2016</td>
+      <td>HK4544</td>
+      <td>B722</td>
+      <td>Vichada</td>
+      <td>Puerto Carreño</td>
+      <td>None</td>
+      <td>COL-16-40-GIA</td>
+      <td>Accidente</td>
+    </tr>
+  </tbody>
+</table>
+<p>201 rows × 8 columns</p>
+</div>
+
+
+
+### Limpieza de datos
+
+
+
+```python
+dfaccidentes = accidentes.toPandas()
+dfaccidentes['matricula'] =  dfaccidentes['matricula'].str.replace('_','')
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('_','')
+dfaccidentes['departamento'] =  dfaccidentes['departamento'].str.replace('_','')
+dfaccidentes[0:50]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>matricula</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>referencias</th>
+      <th>informeFinal</th>
+      <th>categoria</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2010</td>
+      <td>HK1740</td>
+      <td>C188</td>
+      <td>Magdalena</td>
+      <td>Cienaga</td>
+      <td>Finca San Antonio</td>
+      <td>HK 1740</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2010</td>
+      <td>HK4488</td>
+      <td>F100</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado</td>
+      <td>HK 4488</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2010</td>
+      <td>HK4546</td>
+      <td>PA28</td>
+      <td>Norte De Santander</td>
+      <td>Tibu</td>
+      <td>Ad. Tibu</td>
+      <td>HK 4546</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2010</td>
+      <td>HK1911</td>
+      <td>C185</td>
+      <td>Meta</td>
+      <td>Vista Hermosa</td>
+      <td>Ad. Vista Hermosa</td>
+      <td>HK 1911</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2010</td>
+      <td>HK2626</td>
+      <td>PA28</td>
+      <td>Caldas</td>
+      <td>Manizales</td>
+      <td>Ad. La Nubia</td>
+      <td>HK 2626G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>2011</td>
+      <td>HK861G</td>
+      <td>PA18</td>
+      <td>Cundinamarca</td>
+      <td>Chia</td>
+      <td>Ad. Guaymaral</td>
+      <td>HK 861G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>2011</td>
+      <td>HK2264</td>
+      <td>C172</td>
+      <td>Bolivar</td>
+      <td>Mompox</td>
+      <td>Caserio La Boquilla</td>
+      <td>HK 2264</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>2011</td>
+      <td>HK4253</td>
+      <td>B732</td>
+      <td>Vaupes</td>
+      <td>Mitu</td>
+      <td>Ad.Fabio Leon Bentley</td>
+      <td>HK 4253</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>2011</td>
+      <td>HK4108</td>
+      <td>BE20</td>
+      <td>Vichada</td>
+      <td>Cumaribo</td>
+      <td>Pista Cumaribo</td>
+      <td>HK 4108</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>2011</td>
+      <td>HK1822</td>
+      <td>C188</td>
+      <td>Magdalena</td>
+      <td>Santa Marta</td>
+      <td>Sevilla</td>
+      <td>HK 1822</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>2011</td>
+      <td>HK1438</td>
+      <td>C182</td>
+      <td>Vaupes</td>
+      <td>San Jose De Cananari</td>
+      <td>Pista Cananari</td>
+      <td>HK 1438</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>2011</td>
+      <td>HK2251</td>
+      <td>C188</td>
+      <td>Meta</td>
+      <td>Aeródromo El Convento Base Principal ARFA</td>
+      <td>None</td>
+      <td>HK 2251</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>2011</td>
+      <td>HK470G</td>
+      <td>PA18</td>
+      <td>Valle Del Cauca</td>
+      <td>Buga</td>
+      <td>Laguna De Sonso</td>
+      <td>HK 470G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>2011</td>
+      <td>HK622</td>
+      <td>PA25</td>
+      <td>Tolima</td>
+      <td>Espinal</td>
+      <td>Ad. San Jeronimo</td>
+      <td>HK 622</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>2011</td>
+      <td>HK4276</td>
+      <td>B206</td>
+      <td>Antioquia</td>
+      <td>San Andres De Cuerguia</td>
+      <td>None</td>
+      <td>HK 4276</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>2011</td>
+      <td>N51RM</td>
+      <td>PA31</td>
+      <td>Bolivar</td>
+      <td>Cartagena</td>
+      <td>Ad. Rafael Nuñez</td>
+      <td>N 51RM</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>2011</td>
+      <td>HK1328G</td>
+      <td>PA28</td>
+      <td>Cundinamarca</td>
+      <td>Chia</td>
+      <td>Ad. Guaymaral</td>
+      <td>HK 1328G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>2011</td>
+      <td>N926AE</td>
+      <td>JS41</td>
+      <td>Afganistan</td>
+      <td>Maymana</td>
+      <td>None</td>
+      <td>N 926AE</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>2011</td>
+      <td>HK4735</td>
+      <td>AS35</td>
+      <td>Meta</td>
+      <td>Puerto Trujillo</td>
+      <td>Volante</td>
+      <td>HK 4735</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>2011</td>
+      <td>HK1685G</td>
+      <td>PA28</td>
+      <td>Cundinamarca</td>
+      <td>Chia</td>
+      <td>Ad. Guaymaral</td>
+      <td>HK 1685G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>2011</td>
+      <td>HK585</td>
+      <td>PA25</td>
+      <td>Tolima</td>
+      <td>Lerida</td>
+      <td>Finca La Carolina</td>
+      <td>HK 585</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>21</th>
+      <td>2011</td>
+      <td>HK3254</td>
+      <td>C421</td>
+      <td>Putumayo</td>
+      <td>Puerto Leguizamo</td>
+      <td>Pista Puerto Leguizamo</td>
+      <td>HK 3254</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>22</th>
+      <td>2011</td>
+      <td>HK4570G</td>
+      <td>PA34</td>
+      <td>Meta</td>
+      <td>Apiay</td>
+      <td>Comando Aéreo No. 2</td>
+      <td>HK 4570G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>23</th>
+      <td>2011</td>
+      <td>HK4686/FAC3113</td>
+      <td>PA31/AT29</td>
+      <td>Arauca</td>
+      <td>Arauca</td>
+      <td>Ad. Santiago Perez Quiroz</td>
+      <td>HK 4686</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>24</th>
+      <td>2011</td>
+      <td>HK1422/HK4517</td>
+      <td>C188/C303</td>
+      <td>Cesar</td>
+      <td>San Martín</td>
+      <td>Ad. Las Palmas</td>
+      <td>HK 4517 HK 1422</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>25</th>
+      <td>2011</td>
+      <td>HK4417</td>
+      <td>C402</td>
+      <td>Choco</td>
+      <td>Quibdo</td>
+      <td>Ad. El Caraño</td>
+      <td>HK 4417</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>26</th>
+      <td>2011</td>
+      <td>HK1863G</td>
+      <td>PA28</td>
+      <td>Atlantico</td>
+      <td>Puerto Colombia</td>
+      <td>Puerto Velero</td>
+      <td>HK 1863G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>27</th>
+      <td>2012</td>
+      <td>HK2432</td>
+      <td>C172</td>
+      <td>Meta</td>
+      <td>Fuente De Oro</td>
+      <td>Ad. Majagual</td>
+      <td>HK 2432</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>28</th>
+      <td>2012</td>
+      <td>HK4222</td>
+      <td>B212</td>
+      <td>Arauca</td>
+      <td>Arauca</td>
+      <td>2 MN Ad. Arauca</td>
+      <td>HK 4222</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>29</th>
+      <td>2012</td>
+      <td>HK4504</td>
+      <td>B727</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado 13R</td>
+      <td>HK 4504</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>30</th>
+      <td>2012</td>
+      <td>HK3289</td>
+      <td>AT3P</td>
+      <td>Antioquia</td>
+      <td>Apartado</td>
+      <td>Finca El Guaro</td>
+      <td>HK 3289</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>31</th>
+      <td>2012</td>
+      <td>HK4465</td>
+      <td>B727</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado 13R</td>
+      <td>HK 4465</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>32</th>
+      <td>2012</td>
+      <td>N618MX</td>
+      <td>A318</td>
+      <td>Bogotá D.C.</td>
+      <td>None</td>
+      <td>Ruta Bog - BAQ (En Vuelo)_</td>
+      <td>N 618MX</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>33</th>
+      <td>2012</td>
+      <td>HK727</td>
+      <td>B721</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado 13L</td>
+      <td>HK 727</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>34</th>
+      <td>2012</td>
+      <td>HK4160</td>
+      <td>MI17</td>
+      <td>Putumayo</td>
+      <td>Villa Garzon</td>
+      <td>Ad. Cananguchal</td>
+      <td>HK 4160</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>35</th>
+      <td>2012</td>
+      <td>HK365</td>
+      <td>C180</td>
+      <td>Meta</td>
+      <td>Villavicencio</td>
+      <td>Ad. Vanguardia</td>
+      <td>HK 365</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>36</th>
+      <td>2012</td>
+      <td>HK1912</td>
+      <td>C150</td>
+      <td>Tolima</td>
+      <td>Mariquita</td>
+      <td>Ad. Jose Celestino Mutis</td>
+      <td>HK 1912</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>37</th>
+      <td>2012</td>
+      <td>HK2090G</td>
+      <td>C152</td>
+      <td>Tolima</td>
+      <td>Alvarado</td>
+      <td>Pista Calicanto</td>
+      <td>HK 2090G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>38</th>
+      <td>2012</td>
+      <td>HK3200G</td>
+      <td>C208</td>
+      <td>Caqueta</td>
+      <td>Araracuara</td>
+      <td>Ad. Araracuara</td>
+      <td>HK 3200G</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>39</th>
+      <td>2012</td>
+      <td>HK365</td>
+      <td>C180</td>
+      <td>Meta</td>
+      <td>Villavicencio</td>
+      <td>Pompeya</td>
+      <td>HK 365</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>40</th>
+      <td>2012</td>
+      <td>N401AV/HK4775</td>
+      <td>A320/JS41</td>
+      <td>Cundinamarca</td>
+      <td>Fix Vulam</td>
+      <td>None</td>
+      <td>HK 4775</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>41</th>
+      <td>2012</td>
+      <td>HK4817/N614NK</td>
+      <td>A320/A320</td>
+      <td>Antioquia</td>
+      <td>Rionegro</td>
+      <td>VOR RNG_</td>
+      <td>HK 4871 N 614NK</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>42</th>
+      <td>2012</td>
+      <td>HK1519</td>
+      <td>C182</td>
+      <td>Meta</td>
+      <td>Veracuz</td>
+      <td>Pista La Esmeralda</td>
+      <td>HK 1519</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>43</th>
+      <td>2012</td>
+      <td>HP1371</td>
+      <td>B737</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Ad. El Dorado</td>
+      <td>HP 1371</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>44</th>
+      <td>2013</td>
+      <td>HK2314</td>
+      <td>C172</td>
+      <td>Vaupes</td>
+      <td>Campo Alegre</td>
+      <td>Resguardo Berrocal</td>
+      <td>HK 2314_</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>45</th>
+      <td>2013</td>
+      <td>HK4741</td>
+      <td>C402</td>
+      <td>Choco</td>
+      <td>Quibdo</td>
+      <td>Ad. El Caraño</td>
+      <td>HK 4741_</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>46</th>
+      <td>2013</td>
+      <td>HK2248G</td>
+      <td>C152</td>
+      <td>Santander</td>
+      <td>Barrancabermeja</td>
+      <td>Finca Hebrón</td>
+      <td>HK 2248</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>47</th>
+      <td>2013</td>
+      <td>NSE8663/EFY9066</td>
+      <td>D328/JS41</td>
+      <td>None</td>
+      <td>Fix Peque</td>
+      <td>_Aerovóa B689</td>
+      <td>NS E8663 EF Y9066</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>48</th>
+      <td>2013</td>
+      <td>HK4353</td>
+      <td>C402</td>
+      <td>Choco</td>
+      <td>Pizarro</td>
+      <td>Ad. Pizarro</td>
+      <td>HK 4353</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>49</th>
+      <td>2013</td>
+      <td>YV2357</td>
+      <td>BE58</td>
+      <td>Vichada</td>
+      <td>Puerto Carreño</td>
+      <td>Ad. German Olano</td>
+      <td>YV 2357_</td>
+      <td>Incidente Grave</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Se agrega columna de medida para la cantidad de accidentes
+
+
+```python
+dfaccidentes['numeroAccidentes'] = ''
+dfaccidentes['numeroAccidentes'] = dfaccidentes['numeroAccidentes'].str.replace('', '1')
+dfaccidentes['numeroAccidentes'] =dfaccidentes['numeroAccidentes'].astype(int)
+dfaccidentes = dfaccidentes[['idFecha', 'TipoEquipo', 'departamento', 'municipio', 'categoria','numeroAccidentes']]
+dfaccidentes
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2010</td>
+      <td>C188</td>
+      <td>Magdalena</td>
+      <td>Cienaga</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2010</td>
+      <td>F100</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2010</td>
+      <td>PA28</td>
+      <td>Norte De Santander</td>
+      <td>Tibu</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>2010</td>
+      <td>C185</td>
+      <td>Meta</td>
+      <td>Vista Hermosa</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2010</td>
+      <td>PA28</td>
+      <td>Caldas</td>
+      <td>Manizales</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>196</th>
+      <td>2016</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>Accidente</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>197</th>
+      <td>2016</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>Accidente</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>198</th>
+      <td>2016</td>
+      <td>RJ85</td>
+      <td>Antioquia</td>
+      <td>La Unión</td>
+      <td>Accidente</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>199</th>
+      <td>2016</td>
+      <td>PA34</td>
+      <td>Meta</td>
+      <td>Villavicencio</td>
+      <td>Accidente</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>200</th>
+      <td>2016</td>
+      <td>B722</td>
+      <td>Vichada</td>
+      <td>Puerto Carreño</td>
+      <td>Accidente</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+<p>201 rows × 6 columns</p>
+</div>
+
+
+
+### Verificar y remover valores NAN
+
+
+```python
+dfaccidentes.isnull().sum()
+```
+
+
+
+
+    idFecha             0
+    TipoEquipo          0
+    departamento        1
+    municipio           3
+    categoria           0
+    numeroAccidentes    0
+    dtype: int64
+
+
+
+### Análisis de cada uno de los valores nulos
+
+Primero se identifico la variable municipio la cual contenia 3 valores nulos, esta se corrigio volviendo a la fuente de datos e identificando el municipio al que pertenecia ese accidente, este error se genero a la hora de la descarga y manejo de los datos desde su feunte primaria.
+
+### Identificación de los index nulos en la  variable municipio
+
+
+```python
+nan_index = dfaccidentes[dfaccidentes['municipio'].isnull()==True].index.tolist()
+nan_index 
+```
+
+
+
+
+    [32, 80, 84]
+
+
+
+#### INDEX = 32
+
+
+```python
+dfaccidentes[32:33]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>32</th>
+      <td>2012</td>
+      <td>A318</td>
+      <td>Bogotá D.C.</td>
+      <td>None</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+```python
+dfaccidentes.loc[32, 'departamento'] = 'Cundinamarca'
+dfaccidentes.loc[32, 'municipio'] = 'Bogotá'
+dfaccidentes[32:33]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>32</th>
+      <td>2012</td>
+      <td>A318</td>
+      <td>Cundinamarca</td>
+      <td>Bogotá</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+#### INDEX = 80
+
+
+```python
+dfaccidentes[80:81]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>80</th>
+      <td>2016</td>
+      <td>A330</td>
+      <td>Bogotá D.C.</td>
+      <td>None</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+```python
+dfaccidentes.loc[80, 'municipio'] = 'Bogotá'
+dfaccidentes[80:81]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>80</th>
+      <td>2016</td>
+      <td>A330</td>
+      <td>Bogotá D.C.</td>
+      <td>Bogotá</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+#### INDEX = 84
+
+
+```python
+dfaccidentes[84:85]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>84</th>
+      <td>2016</td>
+      <td>B732</td>
+      <td>Bogotá D.C.</td>
+      <td>None</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+```python
+dfaccidentes.loc[84, 'municipio'] = 'Bogotá'
+dfaccidentes[84:85]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>84</th>
+      <td>2016</td>
+      <td>B732</td>
+      <td>Bogotá D.C.</td>
+      <td>Bogotá</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Identificación de los index nulos en la  variable Departamento
+
+
+```python
+nan_index = dfaccidentes[dfaccidentes['departamento'].isnull()==True].index.tolist()
+nan_index 
+```
+
+
+
+
+    [47]
+
+
+
+
+```python
+dfaccidentes[47:48]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>47</th>
+      <td>2013</td>
+      <td>D328/JS41</td>
+      <td>None</td>
+      <td>Fix Peque</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+```python
+dfaccidentes.loc[47, 'municipio'] = 'Carepa'
+dfaccidentes.loc[47, 'departamento'] = 'Antioquia'
+dfaccidentes[47:48]
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idFecha</th>
+      <th>TipoEquipo</th>
+      <th>departamento</th>
+      <th>municipio</th>
+      <th>categoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>47</th>
+      <td>2013</td>
+      <td>D328/JS41</td>
+      <td>Antioquia</td>
+      <td>Carepa</td>
+      <td>Incidente Grave</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Verifiamos que no queden valores Nulos
+
+
+```python
+dfaccidentes.isnull().sum()
+```
+
+
+
+
+    idFecha             0
+    TipoEquipo          0
+    departamento        0
+    municipio           0
+    categoria           0
+    numeroAccidentes    0
+    dtype: int64
+
+
+
+### Verificar duplicados y eliminar duplicados
+
+
+```python
+dfaccidentes.duplicated().sum()
+```
+
+
+
+
+    6
+
+
+
+### Eliminamos los valores duplicados
+
+
+```python
+dfaccidentes = dfaccidentes.drop_duplicates()
+dfaccidentes.duplicated().sum()
+```
+
+
+
+
+    0
+
+
+
+### Análisis de la fuente de datos
+
+A continuación se cuenta con los datos seleccionados para la integración de esta fuente. Como primera variable o columna tenemos el **idFecha** la cual hace referencia a la concatenación del año y el mes en que ocurrio el accidente, siguiente 2 columnas se refiera al **año** y **mes** anteriormente descrito. En la cuarta columna se cuenta con la **matrícula** del avion, seguida de tu **tipoEquipo** el cual determiina el tipo de aeronave que se utilizo. Por ultimo para resaltar esta el **municipio**, **departamento**, **categoria** y **numero de accidente**, las cuales nos ayudaran a definir en donde, si fue un accidente grave y la cantidad por avion.
+
+
+```python
+dfaccidentes.info()
+```
+
+    <class 'pandas.core.frame.DataFrame'>
+    Int64Index: 195 entries, 0 to 200
+    Data columns (total 6 columns):
+     #   Column            Non-Null Count  Dtype 
+    ---  ------            --------------  ----- 
+     0   idFecha           195 non-null    int32 
+     1   TipoEquipo        195 non-null    object
+     2   departamento      195 non-null    object
+     3   municipio         195 non-null    object
+     4   categoria         195 non-null    object
+     5   numeroAccidentes  195 non-null    int64 
+    dtypes: int32(1), int64(1), object(4)
+    memory usage: 9.9+ KB
+
+
+### Número de TipoEquipo y distribución
+
+
+```python
+print('Total de TipoEquipo unicas', len(dfaccidentes.TipoEquipo.unique()))
+pd.DataFrame(dfaccidentes['TipoEquipo'].value_counts()).join(dfaccidentes['TipoEquipo'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de TipoEquipo unicas 69
+
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>TipoEquipo_</th>
+      <th>TipoEquipo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>C188</th>
+      <td>28</td>
+      <td>0.143590</td>
+    </tr>
+    <tr>
+      <th>PA28</th>
+      <td>15</td>
+      <td>0.076923</td>
+    </tr>
+    <tr>
+      <th>C172</th>
+      <td>13</td>
+      <td>0.066667</td>
+    </tr>
+    <tr>
+      <th>B206</th>
+      <td>11</td>
+      <td>0.056410</td>
+    </tr>
+    <tr>
+      <th>C206</th>
+      <td>10</td>
+      <td>0.051282</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>PA38</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>R22</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>BE40</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>B350</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>B722</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+  </tbody>
+</table>
+<p>69 rows × 2 columns</p>
+</div>
+
+
+
+### Remplazo de valores de TipoEquipo que tengan dos nombres dejando unicamente el primero
+
+
+```python
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('B222/H500','B222')
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('A320/JS41','A320')
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('PA31/AT29','PA31')
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('C188/C303','C188')
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('A320/A320','A320')
+dfaccidentes['TipoEquipo'] =  dfaccidentes['TipoEquipo'].str.replace('D328/JS41','D328')
+```
+
+### Número de departamento y distribución
+
+
+```python
+print('Total de departamentos unicos', len(dfaccidentes.departamento.unique()))
+pd.DataFrame(dfaccidentes['departamento'].value_counts()).join(dfaccidentes['departamento'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de departamentos unicos 49
+
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>departamento_</th>
+      <th>departamento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Cundinamarca</th>
+      <td>20</td>
+      <td>0.102564</td>
+    </tr>
+    <tr>
+      <th>Meta</th>
+      <td>18</td>
+      <td>0.092308</td>
+    </tr>
+    <tr>
+      <th>Antioquia</th>
+      <td>16</td>
+      <td>0.082051</td>
+    </tr>
+    <tr>
+      <th>Valle Del Cauca</th>
+      <td>11</td>
+      <td>0.056410</td>
+    </tr>
+    <tr>
+      <th>Santander</th>
+      <td>11</td>
+      <td>0.056410</td>
+    </tr>
+    <tr>
+      <th>Tolima</th>
+      <td>10</td>
+      <td>0.051282</td>
+    </tr>
+    <tr>
+      <th>Magdalena</th>
+      <td>9</td>
+      <td>0.046154</td>
+    </tr>
+    <tr>
+      <th>Meta</th>
+      <td>7</td>
+      <td>0.035897</td>
+    </tr>
+    <tr>
+      <th>Casanare</th>
+      <td>5</td>
+      <td>0.025641</td>
+    </tr>
+    <tr>
+      <th>Choco</th>
+      <td>5</td>
+      <td>0.025641</td>
+    </tr>
+    <tr>
+      <th>Vichada</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Chocó</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Putumayo</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Antioquia</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Cesar</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Vaupés</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Bogotá D.C.</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Guajira</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Casanare</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Norte de Santander</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Guaviare</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Antioquía</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Arauca</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Vaupes</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Cauca</th>
+      <td>3</td>
+      <td>0.015385</td>
+    </tr>
+    <tr>
+      <th>Tolima</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Santander</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Caqueta</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Magdalena</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Boyacá</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Bolivar</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Valle del Cauca</th>
+      <td>2</td>
+      <td>0.010256</td>
+    </tr>
+    <tr>
+      <th>Valle del Cauca</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Mitú</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Quindío</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Cesar</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Antioquia</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Panama</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Boyacá</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Boyaca</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>San Andres Islas</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Atlántico</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Huila</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Trinidad y Tobago</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Atlantico</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Afganistan</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Caldas</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Norte De Santander</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Vichada</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Número de municipio y distribución
+
+
+
+```python
+print('Total de municipios unicos', len(dfaccidentes.municipio.unique()))
+pd.DataFrame(dfaccidentes['municipio'].value_counts()).join(dfaccidentes['municipio'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de municipios unicos 136
+
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>municipio_</th>
+      <th>municipio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Villavicencio</th>
+      <td>7</td>
+      <td>0.035897</td>
+    </tr>
+    <tr>
+      <th>Chia</th>
+      <td>7</td>
+      <td>0.035897</td>
+    </tr>
+    <tr>
+      <th>Bogotá</th>
+      <td>7</td>
+      <td>0.035897</td>
+    </tr>
+    <tr>
+      <th>Rionegro</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>Barrancabermeja</th>
+      <td>4</td>
+      <td>0.020513</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>El Bagre</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>FL450_</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>FL370</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>Bahía Solano</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+    <tr>
+      <th>La Unión</th>
+      <td>1</td>
+      <td>0.005128</td>
+    </tr>
+  </tbody>
+</table>
+<p>136 rows × 2 columns</p>
+</div>
+
+
+
+### Número de categoria y distribución
+
+
+
+```python
+print('Total de categorias unicas', len(dfaccidentes.categoria.unique()))
+pd.DataFrame(dfaccidentes['categoria'].value_counts()).join(dfaccidentes['categoria'].value_counts(normalize=True), lsuffix='_')
+```
+
+    Total de categorias unicas 2
+
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>categoria_</th>
+      <th>categoria</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Accidente</th>
+      <td>113</td>
+      <td>0.579487</td>
+    </tr>
+    <tr>
+      <th>Incidente Grave</th>
+      <td>82</td>
+      <td>0.420513</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Forma de los datos final
+
+
+```python
+
+print(f'row_number: {dfaccidentes.shape[0]} ,', f'columns_number: {dfaccidentes.shape[1]}')
+```
+
+    row_number: 195 , columns_number: 6
+
+
+### Modelo multidimensional con integración de fuente Accidentes
+
+De manera paralela se adelantaba la definición gráfica del modelo en la aplicación GenMyModel, con el objetivo de actualizar la estructura de tablas dimensión y de hechos contenida en la iteración anterior.
+
+Este proceso incluyó actualizar para el modelo una nueva tabla de hechos **“HechoAccidentes”** con todos los atributos útiles anteriormente perfilados y analizados.
+
+Las nuevas asociaciones para la tabla de hechos **“HechoAccidentes”** consiste en relacionar el atributo  **“idEquipo”** con su homónimo en la dimensión **“Equipo”**. 
+
+
+<img src="modelofinal.png">
+
+### Proceso ETL
+### Creación Tabla Hechos Accidentes
+
+
+```python
+equipo = spark.read.load("./Datos_semana_6/Equipo.csv", format = "csv", sep = ",", inferSchema = "true", header = "true", encoding= 'UTF-8')
+```
+
+### Tabla - Dimensión Equipo Actualizada
+
+Tabla Equipo Antigua
+
+
+```python
+dfequipo = equipo.toPandas()
+dfequipo = dfequipo.drop(['idEquipo'], axis=1)
+dfequipo
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>tipoEquipo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>B737</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>DH8D</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>F10</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>F50</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>JS41</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>106</th>
+      <td>AT4</td>
+    </tr>
+    <tr>
+      <th>107</th>
+      <td>B743</td>
+    </tr>
+    <tr>
+      <th>108</th>
+      <td>DC10</td>
+    </tr>
+    <tr>
+      <th>109</th>
+      <td>PA36</td>
+    </tr>
+    <tr>
+      <th>110</th>
+      <td>B738</td>
+    </tr>
+  </tbody>
+</table>
+<p>111 rows × 1 columns</p>
+</div>
+
+
+
+Tabla Equipo Nueva y concatenación de datos anteriores
+
+
+```python
+Equipo = dfaccidentes[['TipoEquipo']]
+lista = Equipo['TipoEquipo'].unique().tolist()
+Equipo = pd.DataFrame(lista, columns=['TipoEquipo'])
+Equipo.columns = ['tipoEquipo']
+Equipo = pd.concat([dfequipo, Equipo], axis=0)
+
+```
+
+Dimensión Equipo
+
+
+```python
+lista = Equipo['tipoEquipo'].unique().tolist()
+Equipo = pd.DataFrame(lista, columns=['tipoEquipo'])
+Equipo['idEquipo'] = Equipo.index
+Equipo.columns = ['tipoEquipo','idEquipo']
+Equipo = Equipo[['idEquipo','tipoEquipo']]
+Equipo
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idEquipo</th>
+      <th>tipoEquipo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>B737</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>DH8D</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>F10</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>F50</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>JS41</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>137</th>
+      <td>137</td>
+      <td>M20J</td>
+    </tr>
+    <tr>
+      <th>138</th>
+      <td>138</td>
+      <td>BE60</td>
+    </tr>
+    <tr>
+      <th>139</th>
+      <td>139</td>
+      <td>AEST</td>
+    </tr>
+    <tr>
+      <th>140</th>
+      <td>140</td>
+      <td>B06</td>
+    </tr>
+    <tr>
+      <th>141</th>
+      <td>141</td>
+      <td>RJ85</td>
+    </tr>
+  </tbody>
+</table>
+<p>142 rows × 2 columns</p>
+</div>
+
+
+
+### Exportación de datos .CSV para cargarlos a SQL SERVER
+
+
+```python
+Equipo.to_csv('Equipo.csv', sep=',', index=False, encoding='utf-8')
+```
+
+### Tabla - Dimensión Municipio
+
+
+```python
+municipio = dfaccidentes[['municipio']]
+lista = municipio['municipio'].unique().tolist()
+municipio = pd.DataFrame(lista, columns=['municipio'])
+municipio['idmunicipio'] = municipio.index
+municipio.columns = ['municipio', 'idMunicipio']
+municipio = municipio[['idMunicipio','municipio']]
+municipio
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idMunicipio</th>
+      <th>municipio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>Cienaga</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>Bogotá</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>Tibu</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>Vista Hermosa</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>Manizales</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>131</th>
+      <td>131</td>
+      <td>Fredonia</td>
+    </tr>
+    <tr>
+      <th>132</th>
+      <td>132</td>
+      <td>Orocué</td>
+    </tr>
+    <tr>
+      <th>133</th>
+      <td>133</td>
+      <td>Obando</td>
+    </tr>
+    <tr>
+      <th>134</th>
+      <td>134</td>
+      <td>Becerril</td>
+    </tr>
+    <tr>
+      <th>135</th>
+      <td>135</td>
+      <td>La Unión</td>
+    </tr>
+  </tbody>
+</table>
+<p>136 rows × 2 columns</p>
+</div>
+
+
+
+### Exportación de datos .CSV para cargarlos a SQL SERVER
+
+
+```python
+municipio.to_csv('Municipio.csv', sep=',', index=False, encoding='utf-8')
+```
+
+### Tabla - Dimensión Departamento
+
+
+```python
+departamento = dfaccidentes[['departamento']]
+lista = departamento['departamento'].unique().tolist()
+departamento = pd.DataFrame(lista, columns=['departamento'])
+departamento['idDepartamento'] = departamento.index
+departamento.columns = ['departamento', 'idDepartamento']
+departamento = departamento[['idDepartamento','departamento']]
+departamento
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idDepartamento</th>
+      <th>departamento</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>Magdalena</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>Cundinamarca</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>Norte De Santander</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>Meta</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>Caldas</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>5</td>
+      <td>Bolivar</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>6</td>
+      <td>Vaupes</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>7</td>
+      <td>Vichada</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>8</td>
+      <td>Valle Del Cauca</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>9</td>
+      <td>Tolima</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>10</td>
+      <td>Antioquia</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>11</td>
+      <td>Afganistan</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>12</td>
+      <td>Putumayo</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>13</td>
+      <td>Arauca</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>14</td>
+      <td>Cesar</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>15</td>
+      <td>Choco</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>16</td>
+      <td>Atlantico</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>17</td>
+      <td>Caqueta</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>18</td>
+      <td>Santander</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>19</td>
+      <td>Guaviare</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>20</td>
+      <td>Chocó</td>
+    </tr>
+    <tr>
+      <th>21</th>
+      <td>21</td>
+      <td>Bogotá D.C.</td>
+    </tr>
+    <tr>
+      <th>22</th>
+      <td>22</td>
+      <td>Boyacá</td>
+    </tr>
+    <tr>
+      <th>23</th>
+      <td>23</td>
+      <td>Trinidad y Tobago</td>
+    </tr>
+    <tr>
+      <th>24</th>
+      <td>24</td>
+      <td>Boyacá</td>
+    </tr>
+    <tr>
+      <th>25</th>
+      <td>25</td>
+      <td>Tolima</td>
+    </tr>
+    <tr>
+      <th>26</th>
+      <td>26</td>
+      <td>Casanare</td>
+    </tr>
+    <tr>
+      <th>27</th>
+      <td>27</td>
+      <td>Antioquia</td>
+    </tr>
+    <tr>
+      <th>28</th>
+      <td>28</td>
+      <td>Magdalena</td>
+    </tr>
+    <tr>
+      <th>29</th>
+      <td>29</td>
+      <td>Huila</td>
+    </tr>
+    <tr>
+      <th>30</th>
+      <td>30</td>
+      <td>Meta</td>
+    </tr>
+    <tr>
+      <th>31</th>
+      <td>31</td>
+      <td>Atlántico</td>
+    </tr>
+    <tr>
+      <th>32</th>
+      <td>32</td>
+      <td>San Andres Islas</td>
+    </tr>
+    <tr>
+      <th>33</th>
+      <td>33</td>
+      <td>Casanare</td>
+    </tr>
+    <tr>
+      <th>34</th>
+      <td>34</td>
+      <td>Vaupés</td>
+    </tr>
+    <tr>
+      <th>35</th>
+      <td>35</td>
+      <td>Norte de Santander</td>
+    </tr>
+    <tr>
+      <th>36</th>
+      <td>36</td>
+      <td>Boyaca</td>
+    </tr>
+    <tr>
+      <th>37</th>
+      <td>37</td>
+      <td>Cauca</td>
+    </tr>
+    <tr>
+      <th>38</th>
+      <td>38</td>
+      <td>Antioquía</td>
+    </tr>
+    <tr>
+      <th>39</th>
+      <td>39</td>
+      <td>Panama</td>
+    </tr>
+    <tr>
+      <th>40</th>
+      <td>40</td>
+      <td>Guajira</td>
+    </tr>
+    <tr>
+      <th>41</th>
+      <td>41</td>
+      <td>Mitú</td>
+    </tr>
+    <tr>
+      <th>42</th>
+      <td>42</td>
+      <td>Valle del Cauca</td>
+    </tr>
+    <tr>
+      <th>43</th>
+      <td>43</td>
+      <td>Quindío</td>
+    </tr>
+    <tr>
+      <th>44</th>
+      <td>44</td>
+      <td>Santander</td>
+    </tr>
+    <tr>
+      <th>45</th>
+      <td>45</td>
+      <td>Valle del Cauca</td>
+    </tr>
+    <tr>
+      <th>46</th>
+      <td>46</td>
+      <td>Cesar</td>
+    </tr>
+    <tr>
+      <th>47</th>
+      <td>47</td>
+      <td>Antioquia</td>
+    </tr>
+    <tr>
+      <th>48</th>
+      <td>48</td>
+      <td>Vichada</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Exportación de datos .CSV para cargarlos a SQL SERVER
+
+
+```python
+departamento.to_csv('Departamento.csv', sep=',', index=False, encoding='utf-8')
+```
+
+### Tabla - Dimensión Categoría
+
+
+```python
+categoria = dfaccidentes[['categoria']]
+lista = categoria['categoria'].unique().tolist()
+categoria = pd.DataFrame(lista, columns=['categoria'])
+categoria['idCategoria'] = categoria.index
+categoria.columns = ['categoria', 'idCategoria']
+categoria = categoria[['idCategoria','categoria']]
+categoria
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idCategoria</th>
+      <th>categoria</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>Incidente Grave</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>Accidente</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+### Exportación de datos .CSV para cargarlos a SQL SERVER
+
+
+```python
+categoria.to_csv('Categoria.csv', sep=',', index=False, encoding='utf-8')
+```
+
+### Integración de dimensiones en la tabla de hechos accidentes
+
+#### Integración idEquipo
+
+
+```python
+dfaccidentes['idEquipo'] = ''
+
+for i, r in dfaccidentes.iterrows():
+    equipo = r['TipoEquipo']
+    for index, row in Equipo.iterrows():
+        relacion = row['tipoEquipo']
+        if  equipo == relacion:
+            id = row['idEquipo']
+            dfaccidentes['idEquipo'][i] = id
+```
+
+#### Integración idCategoria
+
+
+```python
+dfaccidentes['idCategoria'] = ''
+
+for i, r in dfaccidentes.iterrows():
+    equipo = r['categoria']
+    for index, row in categoria.iterrows():
+        relacion = row['categoria']
+        if  equipo == relacion:
+            id = row['idCategoria']
+            dfaccidentes['idCategoria'][i] = id
+```
+
+#### Integración idMunicipio
+
+
+```python
+dfaccidentes['idMunicipio'] = ''
+
+for i, r in dfaccidentes.iterrows():
+    equipo = r['municipio']
+    for index, row in municipio.iterrows():
+        relacion = row['municipio']
+        if  equipo == relacion:
+            id = row['idMunicipio']
+            dfaccidentes['idMunicipio'][i] = id
+```
+
+#### Integración idDepartamento
+
+
+```python
+dfaccidentes['idDepartamento'] = ''
+
+for i, r in dfaccidentes.iterrows():
+    equipo = r['departamento']
+    for index, row in departamento.iterrows():
+        relacion = row['departamento']
+        if  equipo == relacion:
+            id = row['idDepartamento']
+            dfaccidentes['idDepartamento'][i] = id
+```
+
+### Tabla de hechos accidentes
+
+
+```python
+dfaccidentes['idAccidente'] = dfaccidentes.index
+dfaccidentes = dfaccidentes[['idAccidente','idEquipo','idFecha','idMunicipio','idDepartamento', 'idCategoria','numeroAccidentes']]
+dfaccidentes
+```
+
+
+
+
+
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>idAccidente</th>
+      <th>idEquipo</th>
+      <th>idFecha</th>
+      <th>idMunicipio</th>
+      <th>idDepartamento</th>
+      <th>idCategoria</th>
+      <th>numeroAccidentes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>111</td>
+      <td>2010</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>80</td>
+      <td>2010</td>
+      <td>1</td>
+      <td>1</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>112</td>
+      <td>2010</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>60</td>
+      <td>2010</td>
+      <td>3</td>
+      <td>3</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>112</td>
+      <td>2010</td>
+      <td>4</td>
+      <td>4</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>194</th>
+      <td>194</td>
+      <td>140</td>
+      <td>2016</td>
+      <td>134</td>
+      <td>46</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>195</th>
+      <td>195</td>
+      <td>18</td>
+      <td>2016</td>
+      <td>28</td>
+      <td>30</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>196</th>
+      <td>196</td>
+      <td>141</td>
+      <td>2016</td>
+      <td>135</td>
+      <td>47</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>199</th>
+      <td>199</td>
+      <td>16</td>
+      <td>2016</td>
+      <td>28</td>
+      <td>30</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>200</th>
+      <td>200</td>
+      <td>5</td>
+      <td>2016</td>
+      <td>39</td>
+      <td>48</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+<p>195 rows × 7 columns</p>
+</div>
+
+
+
+### Exportación de datos .CSV para cargarlos a SQL SERVER
+
+
+```python
+dfaccidentes.to_csv('HechoAccidentes.csv', sep=',', index=False)
+```
+----------
+# Análisis
+Una vez integrados los datos en un modelo funcional en la Semana 7 el cliente (Infraestructura Visible) a través de su coordinador General, el Dr. Mauricio Vazquez, allegó nueva información referente a las bases de datos y los intereses adicionales en información de valor. Una vez realizado el correspondiente proceso de perfilamiento y filtrado de datos ausentes, datos No Numéricos (NaN), Tipos de dato no diferenciados entre registros, entre otros errores de las tablas, para esta nueva iteración logramos el incremento de registros de acuerdo con la siguiente tabla: 
+
+| Tabla            | Cantidad Registros anteriores | Cantidad Registros Nuevos | Fechas de Registro Anterior | Fechas de Registro Nuevo | Incremento | Observaciones            |
+| ---------------- | ----------------------------- | ------------------------- | --------------------------- | ------------------------ | ---------- | ------------------------ |
+| Aeropuertos      | 863                           | 1461                      | 2014-2016                   | 2014-2018                | 598        | Aeropuertos con Historia |
+| Vuelos           | 82559                         | 96346                     | 2010-2016                   | 2010-2018                | 13787      | Nacional e Internacional |
+| Accidentalidad   | 0                             | 85                        | 2010-2018                   | 2010-2018                | 85         | Nueva Fuente             |
+|   Incidentalidad | 0                             | 110                       | 2010-2018                   | 2010-2018                | 110        | Nueva Fuente             |
 
