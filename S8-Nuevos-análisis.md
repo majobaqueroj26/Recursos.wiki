@@ -412,7 +412,7 @@ Verificar los valores perdidos NAN en cada columna del dataframe.
 * iata: 1138
 * resolución: 19
 
-Ya que **iata y y fecha** vigencia tienen aproximadamente mas del 70% de sus datos en valores nulos, se procede a tomar la decisión de elimas estas variables.
+Ya que **iata y fecha** vigencia tienen aproximadamente mas del 70% de sus datos en valores nulos, se procede a tomar la decisión de elimas estas variables.
 
 
 ```python
