@@ -7683,13 +7683,20 @@ Todo lo anterior a través de modificaciones y perfilamiento de los datos usando
 
 Una vez implementado el modelo se procedió a realizar el tablero de control para el cumplimiento del entregable de la Semana 8; y pese al compromiso establecido en la matriz para esta última entrega que establecía un Análisis OLAP para algunas de los análisis de interés se decidió migrar algunas Aplicaciones de despliegue para mostrar los resultados del Ejercicio y mantener el Análisis OLAP de la anterior iteración para el proceso de Negocios ACCIDENTALIDAD. Cumpliendo además con la priorización de los análisis esperados. Análisis que fueron reevaluados con base en los resultados del modelo y los análisis desplegables en un único entregable como Tablero de Control.
 
+https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.19.37%20PM.jpeg
+
+https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.19.37%20PM.jpeg
+
 Finalmente en cumplimiento de los compromisos con infraestructura Visible se formuló el siguiente tablero de control, presentado a la junta directiva a través de un video disponible en el siguiente Link: https://youtu.be/Vxq27RqgS-c
+
+https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.25.05%20PM.jpeg
 
 De acuerdo con el tablero anterior fue posible visualizar Información de interés para el cliente, en donde se despliegan datos de disponibilidad e infraestructura y vuelos, el aprovechamiento de este un una diferencia visual entre ambas métricas que entrega como resultados en este caso en particular.
 
 Para el Departamento de Valle del Cauca, entre el año 2013 y 2017 más de 74 mil vuelos (dato redondeado propio de las tarjetas de visualización) y 9 millones de sillas ofrecidas de las cuales solo 7 millones fueron usadas. Es decir un desaprovechamiento equivalente al 25%. No obstante en carga las métricas entregan un dato más grave aún con un desaprovechamiento de entre el 79 y el 89% para el lapso visualizado. Aunque como datos alentadores la tendencia para las anualidades 2017 en adelante era decreciente. 
 
-Por otro lado información de valor, de acuerdo con el Sprint de más  alta priorización para el equipo analista: La cantidad de accidentes a nivel nacional en el periodo en mención, segmentando los 195 eventos (entre Accidentes e Incidentes Graves) por tipo de aeronave comprometida en el evento.
+Por otro lado información de valor, de acuerdo con el Sprint de más  alta priorización para el equipo analista: La cantidad de accidentes a nivel nacional en el periodo en mención, segmentando los 195 eventos (entre Accidentes e Incidentes Graves) por tipo de aeronave 
+comprometida en el evento.
 
 A partir de esta matriz priorizamos usando un promedio entre indicadores de Factibilidad e Impacto del resultado esperado, los esfuerzos del grupo de analistas. Encontrando que aquellos asociados a la accidentalidad de las aeronaves por tener una función preventiva y práctica para la toma de decisiones tiene prelación sobre las demás preguntas de negocio. 
 
@@ -7701,7 +7708,12 @@ En el caso de la incidentalidad los datos son similares. Del mismo número de vu
 
 Siendo para este caso el Departamento de mayor incidentalidad grave, Bogotá D.C, (se cuenta como un departamento de acuerdo con las estadísticas de la Aeronáutica civil) con 7 eventos. 
 
+https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.26.19%20PM.jpeg
+
 Por otro lado, las estadísticas del análisis nos muestran que el equipo de mayor accidentalidad es el C188 con 22 accidentes y 7 incidentes. En el caso de la incidentalidad grave el de mayor cantidad de eventos es el PA28 con 15 casos reportados entre incidentes y accidentes.
+
+https://github.com/majobaqueroj26/Recursos/blob/main/WhatsApp%20Image%202021-12-05%20at%2011.26.19%20PM%20(1).jpeg
+
 Estas aeronaves, si se verifica en fuentes abiertas corresponden al Cessna 188, una familia de aviones ligeros agrícolas de ala baja fabricados entre 1966 y 1983 por la constructora aeronáutica Cessna Aircraft Company. Y en el caso del Piper PA-28 Cherokee es una familia de aviones livianos, monomotores, de dos y cuatro plazas, fabricados desde 1960 y que siguen produciéndose en las instalaciones de The New Piper Aircraft Company. Siendo uno de los aviones más fabricados de la historia y un avión de entrenamiento muy popular.
 
 Esto entrega información útil para el tomador de decisiones quién pudiendo ser quien genera políticas públicas para la prevención de accidentes, podría endurecer los requisitos de mantenimiento, técnicos y de licenciamiento para las aeronaves de más alta tasa de accidentalidad. Para esta iteración los C188, el PA28, el C206, mayormente usados en actividades agrícolas y de entrenamiento de vuelo. Conocer esta información podría prevenir accidentes graves futuros que ponen en riesgo no solo la vida de pasajeros y usuarios, sino también la mantenibilidad de las rutas, cielos más seguros y rutas disponibles para las necesidades de la población a través del fortalecimiento de la red de controladores aéreos en ciertas regiones del país, con personal, capacitación, equipos de comunicaciones, radares de control e infraestructura de mayor robustez que mitigue y prevenga la accidentalidad aérea en el país.
